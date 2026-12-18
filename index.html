@@ -882,7 +882,6 @@ iframe.studio-frame.active { display: block; }
   function needsStudyGate(k) {
     if (cfg.studyGateMin <= 0) return false;
     if (k === "hub" || STUDY_KEYS.has(k)) return false;
-    if (BOARD_KEYS.has(k) && cfg.boardFree) return false;
     return studySec < cfg.studyGateMin * 60;
   }
 
@@ -935,7 +934,7 @@ iframe.studio-frame.active { display: block; }
     if (gated) {
       const left = Math.max(0, cfg.studyGateMin * 60 - studySec);
       document.getElementById("studyGateDesc").textContent =
-        "한번 켰을 때 독서·과학·한자·영어·스도쿠 중 하나를 " + cfg.studyGateMin + "분 이상 하면 놀이 게임이 열려요.";
+        "한번 켰을 때 독서·과학·한자·영어·스도쿠 중 하나를 " + cfg.studyGateMin + "분 이상 하면 보드·놀이 게임이 열려요.";
       document.getElementById("studyGateLeft").textContent = "남은 학습 " + fmtSec(left);
     }
     updateMotionPill();
