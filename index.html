@@ -351,6 +351,27 @@ iframe.studio-frame.active { display: block; }
 }
 .tab .em { font-size: 17px; line-height: 1; }
 .tab.active { background: var(--fill); color: var(--text); }
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(78px + env(safe-area-inset-bottom));
+  transform: translate(-50%, 10px);
+  max-width: calc(100% - 28px);
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--key);
+  color: var(--on-key);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+  box-shadow: 0 8px 24px rgb(0 0 0 / .18);
+  z-index: 20;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease-out, transform 180ms ease-out;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
 </style>
 </head>
 <body>
@@ -716,6 +737,8 @@ iframe.studio-frame.active { display: block; }
   </div>
 </div>
 
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script src="studios.js"></script>
 <script>
 (function() {
@@ -923,6 +946,41 @@ iframe.studio-frame.active { display: block; }
     return studySec < cfg.studyGateMin * 60;
   }
 
+  // 공부 5분 → 놀이 15분 반복 사이클 (학습 먼저 규칙과 놀이 시간 제한이 둘 다 켜져 있을 때)
+  function isCycleMode() {
+    return cfg.studyGateMin > 0 && cfg.dailyMin > 0;
+  }
+
+  // 사이클 모드에서는 놀이 시간이 0이어도 하루 종일 잠그지 않고, 공부 5분을 다시 채우면 놀이 15분이 다시 열린다.
+  function isFinalLocked(k) {
+    return isTimedKey(k) && remainingSec() <= 0 && !isCycleMode();
+  }
+
+  function resetStudyProgress() {
+    studySec = 0;
+    sessionStorage.setItem(STUDY_SEC_KEY, "0");
+  }
+
+  // 놀이 시간을 다 쓴 상태에서 학습 목표를 채우면 놀이 시간(dailyMin)을 자동으로 다시 채워 준다.
+  function maybeRechargePlayTime() {
+    if (!isCycleMode()) return false;
+    if (remainingSec() > 0) return false;
+    if (studySec < cfg.studyGateMin * 60) return false;
+    usage.bonusMin += cfg.dailyMin;
+    saveUsage(usage);
+    return true;
+  }
+
+  let toastTimer = 0;
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 3500);
+  }
+
   function renderTimerUI() {
     const pill = document.getElementById("timerPill");
     const studyPill = document.getElementById("studyPill");
@@ -952,11 +1010,16 @@ iframe.studio-frame.active { display: block; }
       pill.className = "timer-pill free";
     } else {
       const rem = remainingSec();
-      pill.textContent = rem > 0 ? ("⏱️ 오늘 놀이 시간 " + fmtSec(rem)) : "🔒 오늘 놀이 시간 종료";
-      pill.className = "timer-pill" + (rem <= 180 ? " low" : "");
+      if (rem <= 0 && isCycleMode()) {
+        pill.textContent = "🔄 공부 " + cfg.studyGateMin + "분 → 놀이 " + cfg.dailyMin + "분";
+        pill.className = "timer-pill";
+      } else {
+        pill.textContent = rem > 0 ? ("⏱️ 오늘 놀이 시간 " + fmtSec(rem)) : "🔒 오늘 놀이 시간 종료";
+        pill.className = "timer-pill" + (rem <= 180 ? " low" : "");
+      }
     }
 
-    const locked = isTimedKey(cur) && remainingSec() <= 0;
+    const locked = isFinalLocked(cur);
     const gated = !locked && !smombieLocked && needsStudyGate(cur);
     const lockEl = document.getElementById("lockScreen");
     lockEl.classList.toggle("show", locked);
@@ -971,8 +1034,10 @@ iframe.studio-frame.active { display: block; }
     sgEl.classList.toggle("show", gated);
     if (gated) {
       const left = Math.max(0, cfg.studyGateMin * 60 - studySec);
-      document.getElementById("studyGateDesc").textContent =
-        "한번 켰을 때 독서·과학·한자·영어·스도쿠·초성·끝말 중 하나를 " + cfg.studyGateMin + "분 이상 하면 보드·놀이 게임이 열려요.";
+      const rechargeGate = isCycleMode() && remainingSec() <= 0;
+      document.getElementById("studyGateDesc").textContent = rechargeGate
+        ? ("놀이 시간 " + cfg.dailyMin + "분을 다 썼어요! 공부·두뇌 게임을 " + cfg.studyGateMin + "분 더 하면 놀이 시간 " + cfg.dailyMin + "분이 다시 열려요.")
+        : ("한번 켰을 때 독서·과학·한자·영어·스도쿠·초성·끝말 중 하나를 " + cfg.studyGateMin + "분 이상 하면 보드·놀이 게임이 열려요.");
       document.getElementById("studyGateLeft").textContent = "남은 학습 " + fmtSec(left);
     }
     updateMotionPill();
@@ -993,10 +1058,11 @@ iframe.studio-frame.active { display: block; }
 
   function openTab(name) {
     if (!KEYS.includes(name)) name = "hub";
+    maybeRechargePlayTime();
     cur = name;
     sessionStorage.setItem("ks:tab", name);
     document.getElementById("hubView").classList.toggle("hidden", name !== "hub");
-    const locked = (isTimedKey(name) && remainingSec() <= 0) || smombieLocked || needsStudyGate(name);
+    const locked = isFinalLocked(name) || smombieLocked || needsStudyGate(name);
     KEYS.forEach(k => {
       const f = document.getElementById("frame-" + k);
       const on = (k === name) && !locked;
@@ -1035,10 +1101,18 @@ iframe.studio-frame.active { display: block; }
       if (STUDY_KEYS.has(cur)) {
         studySec += 1;
         sessionStorage.setItem(STUDY_SEC_KEY, String(studySec));
+        if (maybeRechargePlayTime()) {
+          showToast("🎉 공부 " + cfg.studyGateMin + "분 완료! 놀이 시간 " + cfg.dailyMin + "분이 다시 열렸어요.");
+        }
       } else if (isTimedKey(cur) && !needsStudyGate(cur) && remainingSec() > 0) {
         usage.sec += 1;
         saveUsage(usage);
-        if (remainingSec() <= 0) { openTab(cur); return; }
+        if (remainingSec() <= 0) {
+          // 사이클 모드: 놀이 시간을 다 쓰면 학습 진행을 0으로 되돌리고 다시 공부 게이트로 보낸다.
+          if (isCycleMode()) resetStudyProgress();
+          openTab(cur);
+          return;
+        }
       }
     }
     renderTimerUI();
@@ -1141,7 +1215,11 @@ iframe.studio-frame.active { display: block; }
   document.getElementById("passStudyBtn").addEventListener("click", () => {
     studySec = Math.max(studySec, cfg.studyGateMin * 60);
     sessionStorage.setItem(STUDY_SEC_KEY, String(studySec));
-    cfgMsg.textContent = "이번 판 학습 5분 통과 처리했어요!";
+    if (maybeRechargePlayTime()) {
+      cfgMsg.textContent = "이번 학습 " + cfg.studyGateMin + "분 통과! 놀이 시간 " + cfg.dailyMin + "분을 다시 열었어요!";
+    } else {
+      cfgMsg.textContent = "이번 판 학습 5분 통과 처리했어요!";
+    }
     openTab(cur);
   });
   document.getElementById("smombieChk").addEventListener("change", e => {
