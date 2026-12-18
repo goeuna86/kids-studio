@@ -672,6 +672,7 @@ iframe.studio-frame.active { display: block; }
       <button class="btn soft" id="add10Btn" type="button">+10분 추가</button>
       <button class="btn soft" id="passStudyBtn" type="button">이번 학습 통과</button>
       <button class="btn soft" id="resetTodayBtn" type="button">오늘 시간 초기화</button>
+      <button class="btn soft" id="resetSmombieBtn" type="button">스몸비 정지 초기화</button>
     </div>
     <div style="border-top:1px solid var(--fill); padding-top:12px; margin-bottom:12px">
       <p style="margin-bottom:6px">비밀번호(4자리) 바꾸기</p>
@@ -1151,6 +1152,14 @@ iframe.studio-frame.active { display: block; }
     usage = { date: todayStr(), sec: 0, bonusMin: 0 };
     saveUsage(usage);
     cfgMsg.textContent = "오늘 사용 시간을 초기화했어요!";
+    openTab(cur);
+  });
+  document.getElementById("resetSmombieBtn").addEventListener("click", () => {
+    smombieLocked = false;
+    smombieUntil = 0;
+    localStorage.removeItem(SMOMBIE_UNTIL_KEY);
+    stepTimes = [];
+    cfgMsg.textContent = "스몸비 정지 시간을 초기화했어요!";
     openTab(cur);
   });
   document.getElementById("savePinBtn").addEventListener("click", () => {
