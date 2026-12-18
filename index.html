@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>시하의 게임 세상</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="시하의 게임 세상">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root {
+  --ground: #F6F7F9;
+  --card: #FFFFFF;
+  --fill: #EEF0F3;
+  --text: #111214;
+  --quiet: #565B63;
+  --key: #111214;
+  --on-key: #FFFFFF;
+  --bar-h: 60px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #101114;
+    --card: #1B1D22;
+    --fill: rgb(255 255 255 / .08);
+    --text: #F4F5F7;
+    --quiet: #B6BAC4;
+    --key: #F4F5F7;
+    --on-key: #111214;
+  }
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--ground);
+  color: var(--text);
+  font-family: Pretendard, system-ui, -apple-system, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+.shell {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  height: 100vh;
+}
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+.hub {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  padding: 20px 16px 24px;
+  background: var(--ground);
+  z-index: 2;
+}
+.hub.hidden { display: none; }
+.hub-inner {
+  max-width: 720px;
+  margin: 0 auto;
+}
+.hub-title {
+  font-family: Jua, Pretendard, sans-serif;
+  font-size: 28px;
+  line-height: 1.2;
+  margin: 0;
+}
+.hub-sub {
+  font-size: 14px;
+  color: var(--quiet);
+  margin: 6px 0 18px;
+}
+.cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+@media (min-width: 560px) {
+  .cards { grid-template-columns: 1fr 1fr; }
+}
+.studio-card {
+  appearance: none;
+  border: none;
+  background: var(--card);
+  color: var(--text);
+  border-radius: 22px;
+  padding: 18px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 96px;
+  font: inherit;
+  transition: transform 120ms ease-out;
+}
+.studio-card:active { transform: scale(.97); }
+.studio-pic {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.studio-pic.emoji {
+  display: grid;
+  place-items: center;
+  font-size: 32px;
+  line-height: 1;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #FFD1EC, #FFE6A8);
+}
+@media (prefers-color-scheme: dark) {
+  .studio-pic.emoji { background: linear-gradient(135deg, #5A2B52, #5A4A1F); }
+}
+.studio-name {
+  font-family: Jua, Pretendard, sans-serif;
+  font-size: 19px;
+  line-height: 1.25;
+}
+.studio-desc {
+  font-size: 13px;
+  color: var(--quiet);
+  margin-top: 4px;
+  line-height: 1.4;
+}
+iframe.studio-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: none;
+  background: var(--ground);
+}
+iframe.studio-frame.active {
+  display: block;
+}
+.bar {
+  background: var(--card);
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  flex-shrink: 0;
+  box-shadow: 0 -4px 18px rgb(0 0 0 / .06);
+  z-index: 10;
+}
+.bar::-webkit-scrollbar { display: none; }
+.tab {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--quiet);
+  flex: 0 0 auto;
+  min-width: 60px;
+  min-height: 48px;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: -.3px;
+  white-space: nowrap;
+  cursor: pointer;
+  padding: 4px 8px;
+}
+.tab .em { font-size: 17px; line-height: 1; }
+.tab.active {
+  background: var(--fill);
+  color: var(--text);
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="stage">
+    <div class="hub" id="hubView">
+      <div class="hub-inner">
+        <h1 class="hub-title">시하의 게임 세상</h1>
+        <p class="hub-sub">시하야, 오늘은 어떤 게임 해볼까?</p>
+        <div class="cards">
+          <button class="studio-card" data-open="music" type="button">
+            <div class="studio-pic emoji" aria-hidden="true">🎵</div>
+            <div>
+              <div class="studio-name">뮤직 그림판</div>
+              <div class="studio-desc">그리는 대로 음이 울리고 내 그림이 노래로 연주돼요</div>
+            </div>
+          </button>
+          <button class="studio-card" data-open="pet" type="button">
+            <div class="studio-pic emoji" aria-hidden="true">🐱</div>
+            <div>
+              <div class="studio-name">펫 하우스</div>
+              <div class="studio-desc">방 꾸미고 간식 잡기 놀이하며 동물 친구 돌보기</div>
+            </div>
+          </button>
+          <button class="studio-card" data-open="symmetry" type="button">
+            <div class="studio-pic emoji" aria-hidden="true">✨</div>
+            <div>
+              <div class="studio-name">마법 대칭 그림판</div>
+              <div class="studio-desc">한 번만 그어도 눈꽃·만다라처럼 반짝반짝 대칭 그림</div>
+            </div>
+          </button>
+          <button class="studio-card" data-open="cake" type="button">
+            <div class="studio-pic emoji" aria-hidden="true">🍰</div>
+            <div>
+              <div class="studio-name">케이크 스튜디오</div>
+              <div class="studio-desc">동물 손님 주문 받아 3단 케이크 꾸미기 미션</div>
+            </div>
+          </button>
+          <button class="studio-card" data-open="rhythm" type="button">
+            <div class="studio-pic emoji" aria-hidden="true">🎶</div>
+            <div>
+              <div class="studio-name">K-POP 리듬게임</div>
+              <div class="studio-desc">신나는 노래에 맞춰 내려오는 별을 톡톡! 4레인 리듬게임</div>
+            </div>
+          </button>
+          <button class="studio-card" data-open="block" type="button">
+            <div class="studio-pic emoji" aria-hidden="true">🧱</div>
+            <div>
+              <div class="studio-name">네온 블록 퍼즐</div>
+              <div class="studio-desc">클래식 테트리스랑 1010 블록 퍼즐 두 가지 모드!</div>
+            </div>
+          </button>
+          <button class="studio-card" data-open="rummy" type="button">
+            <div class="studio-pic emoji" aria-hidden="true">🃏</div>
+            <div>
+              <div class="studio-name">미니 루미큐브</div>
+              <div class="studio-desc">숫자·색깔 타일을 엮어서 AI 친구보다 먼저 다 내려놓기</div>
+            </div>
+          </button>
+          <button class="studio-card" data-open="maze" type="button">
+            <div class="studio-pic emoji" aria-hidden="true">🔍</div>
+            <div>
+              <div class="studio-name">미로·숨은그림 챌린지</div>
+              <div class="studio-desc">열쇠·보석 모아서 미로 탈출하고 3쌍 숨은 짝 찾기!</div>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+    <iframe class="studio-frame" id="frame-music" title="뮤직 그림판" allow="autoplay"></iframe>
+    <iframe class="studio-frame" id="frame-pet" title="펫 하우스"></iframe>
+    <iframe class="studio-frame" id="frame-symmetry" title="마법 대칭 그림판"></iframe>
+    <iframe class="studio-frame" id="frame-cake" title="케이크 스튜디오"></iframe>
+    <iframe class="studio-frame" id="frame-rhythm" title="K-POP 리듬게임" allow="autoplay"></iframe>
+    <iframe class="studio-frame" id="frame-block" title="네온 블록 퍼즐" allow="autoplay"></iframe>
+    <iframe class="studio-frame" id="frame-rummy" title="미니 루미큐브"></iframe>
+    <iframe class="studio-frame" id="frame-maze" title="미로·숨은그림 챌린지"></iframe>
+  </div>
+
+  <nav class="bar" aria-label="스튜디오 선택">
+    <button class="tab active" data-tab="hub" type="button"><span class="em">🏠</span><span>홈</span></button>
+    <button class="tab" data-tab="music" type="button"><span class="em">🎵</span><span>뮤직그림</span></button>
+    <button class="tab" data-tab="pet" type="button"><span class="em">🐱</span><span>펫하우스</span></button>
+    <button class="tab" data-tab="symmetry" type="button"><span class="em">✨</span><span>대칭그림</span></button>
+    <button class="tab" data-tab="cake" type="button"><span class="em">🍰</span><span>케이크</span></button>
+    <button class="tab" data-tab="rhythm" type="button"><span class="em">🎶</span><span>리듬게임</span></button>
+    <button class="tab" data-tab="block" type="button"><span class="em">🧱</span><span>블록퍼즐</span></button>
+    <button class="tab" data-tab="rummy" type="button"><span class="em">🃏</span><span>루미큐브</span></button>
+    <button class="tab" data-tab="maze" type="button"><span class="em">🔍</span><span>미로찾기</span></button>
+  </nav>
+</div>
+
+<script src="studios.js"></script>
+<script>
+(function() {
+  const baseHref = location.href.split("?")[0].split("#")[0].replace(/[^/]*$/, "");
+  let cur = sessionStorage.getItem("ks:tab") || "hub";
+
+  function openTab(name) {
+    cur = name;
+    sessionStorage.setItem("ks:tab", name);
+    document.getElementById("hubView").classList.toggle("hidden", name !== "hub");
+    ["music", "pet", "symmetry", "cake", "rhythm", "block", "rummy", "maze"].forEach(k => {
+      const f = document.getElementById("frame-" + k);
+      const on = (k === name);
+      if (on && !f.dataset.loaded && window.STUDIO_HTML && window.STUDIO_HTML[k]) {
+        const raw = window.STUDIO_HTML[k];
+        const withBase = raw.replace("<head>", "<head><base href=\"" + baseHref + "\">");
+        f.srcdoc = withBase;
+        f.dataset.loaded = "1";
+      }
+      f.classList.toggle("active", on);
+      try {
+        if (f.contentWindow) {
+          f.contentWindow.postMessage({ type: "ks:visibility", hidden: !on }, "*");
+        }
+      } catch (e) {}
+    });
+    document.querySelectorAll(".tab").forEach(b => {
+      b.classList.toggle("active", b.dataset.tab === name);
+    });
+  }
+
+  document.querySelectorAll("[data-open]").forEach(btn => {
+    btn.addEventListener("click", () => openTab(btn.dataset.open));
+  });
+  document.querySelectorAll(".tab").forEach(btn => {
+    btn.addEventListener("click", () => openTab(btn.dataset.tab));
+  });
+
+  openTab(cur);
+})();
+</script>
+</body>
+</html>
