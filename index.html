@@ -536,6 +536,9 @@ iframe.studio-frame.active { display: block; }
         <h2 class="lock-title">걸으면서 보면 위험해요!</h2>
         <p class="lock-desc" id="smombieDesc">걸으면서 게임해서 5분 동안 멈췄어요.<br>안전한 곳에 앉아서 잠시만 기다려 주세요.</p>
         <div id="smombieCount" style="font-family:Jua,Pretendard,sans-serif; font-size:28px; color:var(--warn); margin-bottom:14px">05:00</div>
+        <div class="btn-row">
+          <button class="btn soft" id="smombieParentBtn" type="button">🔓 부모님 바로 풀기</button>
+        </div>
       </div>
     </div>
 
@@ -798,30 +801,36 @@ iframe.studio-frame.active { display: block; }
     }
     openTab(cur);
   }
+  let gravInit = false;
   function handleMotion(e) {
-    if (!cfg.smombieOn) return;
+    if (!cfg.smombieOn || cur === "hub" || smombieLocked) return;
     const acc = e.acceleration;
     let mag = 0;
-    if (acc && (acc.x !== null || acc.y !== null || acc.z !== null)) {
-      mag = Math.sqrt((acc.x || 0) ** 2 + (acc.y || 0) ** 2 + (acc.z || 0) ** 2);
+    if (acc && acc.x !== null && acc.y !== null && acc.z !== null) {
+      mag = Math.sqrt(acc.x * acc.x + acc.y * acc.y + acc.z * acc.z);
     } else if (e.accelerationIncludingGravity) {
       const g = e.accelerationIncludingGravity;
       const raw = Math.sqrt((g.x || 0) ** 2 + (g.y || 0) ** 2 + (g.z || 0) ** 2);
-      gravBase = gravBase * 0.9 + raw * 0.1;
+      if (!gravInit) { gravBase = raw; gravInit = true; return; }
+      gravBase = gravBase * 0.92 + raw * 0.08;
       mag = Math.abs(raw - gravBase);
     } else {
       return;
     }
-    const thresh = cfg.smombieSens === "high" ? 1.15 : (cfg.smombieSens === "low" ? 2.3 : 1.65);
-    const needSteps = cfg.smombieSens === "high" ? 3 : (cfg.smombieSens === "low" ? 5 : 4);
+    // 실제 걷기 리듬만 감지 (손 터치·자세 바꿈 무시):
+    // 보통: 3.0 m/s^2 이상 걸음 피크가 320~950ms 간격으로 6초 내 7번 이상 연속될 때만
+    const thresh = cfg.smombieSens === "high" ? 2.2 : (cfg.smombieSens === "low" ? 4.0 : 3.0);
+    const needSteps = cfg.smombieSens === "high" ? 5 : (cfg.smombieSens === "low" ? 9 : 7);
     const now = Date.now();
     if (mag > thresh) {
       lastMotionAt = now;
-      if (now - lastPeakAt > 240) {
+      const dt = now - lastPeakAt;
+      if (dt >= 320) {
+        if (dt > 1100) stepTimes = [];
         lastPeakAt = now;
         stepTimes.push(now);
-        stepTimes = stepTimes.filter(t => now - t <= 3500);
-        if (stepTimes.length >= needSteps && cur !== "hub" && !smombieLocked) {
+        stepTimes = stepTimes.filter(t => now - t <= 6500);
+        if (stepTimes.length >= needSteps) {
           stepTimes = [];
           triggerSmombie(false);
         }
@@ -1008,6 +1017,7 @@ iframe.studio-frame.active { display: block; }
 
   document.getElementById("studyGateHomeBtn").addEventListener("click", () => openTab("hub"));
   document.getElementById("studyGateParentBtn").addEventListener("click", openParentModal);
+  document.getElementById("smombieParentBtn").addEventListener("click", openParentModal);
 
   document.getElementById("motionPill").addEventListener("click", ensureMotionPermission);
   document.querySelectorAll("[data-open]").forEach(btn => {
@@ -1063,9 +1073,16 @@ iframe.studio-frame.active { display: block; }
   document.getElementById("pinCancelBtn").addEventListener("click", () => modal.classList.remove("show"));
   document.getElementById("pinOkBtn").addEventListener("click", () => {
     if (pinInput.value.trim() === cfg.pin) {
+      if (smombieLocked) {
+        smombieLocked = false;
+        smombieUntil = 0;
+        localStorage.removeItem(SMOMBIE_UNTIL_KEY);
+        stepTimes = [];
+      }
       pinStep.style.display = "none";
       cfgStep.style.display = "block";
       syncCfgUI();
+      openTab(cur);
     } else {
       pinErr.textContent = "비밀번호가 맞지 않아요.";
       pinInput.value = "";
