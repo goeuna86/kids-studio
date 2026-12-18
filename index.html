@@ -357,6 +357,7 @@ iframe.studio-frame.active { display: block; }
   <header class="topbar">
     <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap">
       <div class="timer-pill" id="timerPill">⏱️ 오늘 놀이 시간 15:00</div>
+      <div class="timer-pill" id="studyPill">📚 학습 00:00 / 05:00</div>
       <button class="parent-btn" id="motionPill" type="button" style="display:none">🚶‍♀️ 스몸비 방지 켜기</button>
     </div>
     <button class="parent-btn" id="openParentBtn" type="button">🔒 부모님 설정</button>
@@ -533,8 +534,21 @@ iframe.studio-frame.active { display: block; }
       <div class="lock-card">
         <div class="lock-em">🚶‍♀️</div>
         <h2 class="lock-title">걸으면서 보면 위험해요!</h2>
-        <p class="lock-desc" id="smombieDesc">걸으면서 게임해서 1분 동안 멈췄어요.<br>안전한 곳에 앉아서 잠시만 기다려 주세요.</p>
-        <div id="smombieCount" style="font-family:Jua,Pretendard,sans-serif; font-size:28px; color:var(--warn); margin-bottom:14px">60초</div>
+        <p class="lock-desc" id="smombieDesc">걸으면서 게임해서 5분 동안 멈췄어요.<br>안전한 곳에 앉아서 잠시만 기다려 주세요.</p>
+        <div id="smombieCount" style="font-family:Jua,Pretendard,sans-serif; font-size:28px; color:var(--warn); margin-bottom:14px">05:00</div>
+      </div>
+    </div>
+
+    <div class="lock-screen" id="studyGateScreen" style="z-index:8">
+      <div class="lock-card">
+        <div class="lock-em">📚</div>
+        <h2 class="lock-title">공부 게임 5분 먼저!</h2>
+        <p class="lock-desc" id="studyGateDesc">한번 켰을 때 독서·과학·한자·영어·스도쿠 중 하나를 5분 이상 하면 놀이 게임이 열려요.</p>
+        <div id="studyGateLeft" style="font-family:Jua,Pretendard,sans-serif; font-size:26px; color:var(--accent); margin-bottom:16px">남은 학습 05:00</div>
+        <div class="btn-row">
+          <button class="btn primary" id="studyGateHomeBtn" type="button">📚 공부 게임 고르기</button>
+          <button class="btn soft" id="studyGateParentBtn" type="button">🔓 부모님 열기</button>
+        </div>
       </div>
     </div>
 
@@ -625,6 +639,13 @@ iframe.studio-frame.active { display: block; }
       <span>가족 보드게임(부루마블 등)은 제한 없이 허용</span>
       <input id="boardFreeChk" type="checkbox">
     </label>
+    <p style="margin:6px 0 6px; font-weight:600; color:var(--text)">📚 한번 켰을 때 학습 먼저 시간</p>
+    <div class="opt-grid" id="studyOpts" style="grid-template-columns:repeat(4,1fr); margin-bottom:10px">
+      <button class="opt-btn" data-study="5" type="button">5분</button>
+      <button class="opt-btn" data-study="3" type="button">3분</button>
+      <button class="opt-btn" data-study="10" type="button">10분</button>
+      <button class="opt-btn" data-study="0" type="button">끔</button>
+    </div>
     <label class="toggle-row">
       <span>🚶‍♀️ 스몸비 방지 (걸으면 잠금+알람)</span>
       <input id="smombieChk" type="checkbox">
@@ -646,6 +667,7 @@ iframe.studio-frame.active { display: block; }
     </div>
     <div class="btn-row" style="margin-bottom:14px">
       <button class="btn soft" id="add10Btn" type="button">+10분 추가</button>
+      <button class="btn soft" id="passStudyBtn" type="button">이번 학습 통과</button>
       <button class="btn soft" id="resetTodayBtn" type="button">오늘 시간 초기화</button>
     </div>
     <div style="border-top:1px solid var(--fill); padding-top:12px; margin-bottom:12px">
@@ -677,6 +699,8 @@ iframe.studio-frame.active { display: block; }
   const CFG_KEY = "ks:limit:cfg";
   const USE_KEY = "ks:limit:usage";
   const LOG_KEY = "ks:smombie:log";
+  const SMOMBIE_UNTIL_KEY = "ks:smombie:until";
+  const STUDY_SEC_KEY = "ks:study:sec";
   const GAME_NAMES = {
     hub:"홈", reading:"독서 퀘스트", science:"과학·사회", hanja:"한자 6급", english:"영어단어",
     logic:"스도쿠", sort:"물·상자", bluemarble:"부루마블", strategy:"전략보드",
@@ -700,10 +724,11 @@ iframe.studio-frame.active { display: block; }
         dailyMin: typeof c.dailyMin === "number" ? c.dailyMin : 15,
         boardFree: !!c.boardFree,
         smombieOn: c.smombieOn !== false,
-        smombieSens: ["low","normal","high"].includes(c.smombieSens) ? c.smombieSens : "normal"
+        smombieSens: ["low","normal","high"].includes(c.smombieSens) ? c.smombieSens : "normal",
+        studyGateMin: typeof c.studyGateMin === "number" ? c.studyGateMin : 5
       };
     } catch (e) {
-      return { pin: "1234", dailyMin: 15, boardFree: false, smombieOn: true, smombieSens: "normal" };
+      return { pin: "1234", dailyMin: 15, boardFree: false, smombieOn: true, smombieSens: "normal", studyGateMin: 5 };
     }
   }
   function saveCfg(c) { localStorage.setItem(CFG_KEY, JSON.stringify(c)); }
@@ -721,8 +746,9 @@ iframe.studio-frame.active { display: block; }
   let cfg = loadCfg();
   let usage = loadUsage();
   let cur = sessionStorage.getItem("ks:tab") || "hub";
-  let smombieLocked = false;
-  let smombieLockAt = 0;
+  let smombieUntil = Number(localStorage.getItem(SMOMBIE_UNTIL_KEY) || "0");
+  let smombieLocked = smombieUntil > Date.now();
+  let studySec = Number(sessionStorage.getItem(STUDY_SEC_KEY) || "0");
   let lastLogAt = 0;
   let lastMotionAt = Date.now();
   let motionActive = false;
@@ -751,10 +777,11 @@ iframe.studio-frame.active { display: block; }
     if (!cfg.smombieOn && !isTest) return;
     if (smombieLocked) return;
     smombieLocked = true;
-    smombieLockAt = Date.now();
+    smombieUntil = Date.now() + 300 * 1000;
+    localStorage.setItem(SMOMBIE_UNTIL_KEY, String(smombieUntil));
     lastMotionAt = Date.now();
     const cEl = document.getElementById("smombieCount");
-    if (cEl) cEl.textContent = "60초";
+    if (cEl) cEl.textContent = "05:00";
     playSmombieAlarm();
     const now = Date.now();
     if (now - lastLogAt > 10000 || isTest) {
@@ -852,11 +879,33 @@ iframe.studio-frame.active { display: block; }
     return String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
   }
 
+  function needsStudyGate(k) {
+    if (cfg.studyGateMin <= 0) return false;
+    if (k === "hub" || STUDY_KEYS.has(k)) return false;
+    if (BOARD_KEYS.has(k) && cfg.boardFree) return false;
+    return studySec < cfg.studyGateMin * 60;
+  }
+
   function renderTimerUI() {
     const pill = document.getElementById("timerPill");
+    const studyPill = document.getElementById("studyPill");
     const boardTag = document.getElementById("boardTag");
     boardTag.textContent = cfg.boardFree ? "제한 없음 (가족 모드)" : (cfg.dailyMin > 0 ? "놀이 시간 적용" : "제한 없음");
     boardTag.classList.toggle("free", cfg.boardFree || cfg.dailyMin <= 0);
+
+    if (cfg.studyGateMin <= 0) {
+      studyPill.style.display = "none";
+    } else {
+      studyPill.style.display = "inline-flex";
+      const goal = cfg.studyGateMin * 60;
+      if (studySec >= goal) {
+        studyPill.textContent = "✅ 학습 " + cfg.studyGateMin + "분 완료";
+        studyPill.className = "timer-pill free";
+      } else {
+        studyPill.textContent = "📚 학습 " + fmtSec(studySec) + " / " + fmtSec(goal);
+        studyPill.className = "timer-pill";
+      }
+    }
 
     if (cfg.dailyMin <= 0) {
       pill.textContent = "⏱️ 놀이 시간 무제한";
@@ -871,12 +920,26 @@ iframe.studio-frame.active { display: block; }
     }
 
     const locked = isTimedKey(cur) && remainingSec() <= 0;
+    const gated = !locked && !smombieLocked && needsStudyGate(cur);
     const lockEl = document.getElementById("lockScreen");
     lockEl.classList.toggle("show", locked);
     const smEl = document.getElementById("smombieScreen");
     smEl.classList.toggle("show", !locked && smombieLocked);
+    if (smombieLocked) {
+      const sLeft = Math.max(0, Math.ceil((smombieUntil - Date.now()) / 1000));
+      const cEl = document.getElementById("smombieCount");
+      if (cEl) cEl.textContent = fmtSec(sLeft);
+    }
+    const sgEl = document.getElementById("studyGateScreen");
+    sgEl.classList.toggle("show", gated);
+    if (gated) {
+      const left = Math.max(0, cfg.studyGateMin * 60 - studySec);
+      document.getElementById("studyGateDesc").textContent =
+        "한번 켰을 때 독서·과학·한자·영어·스도쿠 중 하나를 " + cfg.studyGateMin + "분 이상 하면 놀이 게임이 열려요.";
+      document.getElementById("studyGateLeft").textContent = "남은 학습 " + fmtSec(left);
+    }
     updateMotionPill();
-    if (locked || smombieLocked) {
+    if (locked || smombieLocked || gated) {
       if (locked) {
         document.getElementById("lockDesc").textContent =
           "오늘 정해진 놀이 시간(" + (cfg.dailyMin + usage.bonusMin) + "분)을 모두 썼어요. 공부·독서·두뇌 퍼즐은 계속 할 수 있어요!";
@@ -896,7 +959,7 @@ iframe.studio-frame.active { display: block; }
     cur = name;
     sessionStorage.setItem("ks:tab", name);
     document.getElementById("hubView").classList.toggle("hidden", name !== "hub");
-    const locked = (isTimedKey(name) && remainingSec() <= 0) || smombieLocked;
+    const locked = (isTimedKey(name) && remainingSec() <= 0) || smombieLocked || needsStudyGate(name);
     KEYS.forEach(k => {
       const f = document.getElementById("frame-" + k);
       const on = (k === name) && !locked;
@@ -919,25 +982,33 @@ iframe.studio-frame.active { display: block; }
     const t = todayStr();
     if (usage.date !== t) usage = { date: t, sec: 0, bonusMin: 0 };
     if (smombieLocked) {
-      const left = Math.max(0, 60 - Math.floor((Date.now() - smombieLockAt) / 1000));
+      const left = Math.max(0, Math.ceil((smombieUntil - Date.now()) / 1000));
       const cEl = document.getElementById("smombieCount");
-      if (cEl) cEl.textContent = left + "초";
+      if (cEl) cEl.textContent = fmtSec(left);
       if (left <= 0) {
         smombieLocked = false;
+        smombieUntil = 0;
+        localStorage.removeItem(SMOMBIE_UNTIL_KEY);
         stepTimes = [];
         openTab(cur);
         return;
       }
     }
-    if (document.visibilityState === "visible" && isTimedKey(cur) && remainingSec() > 0 && !smombieLocked) {
-      usage.sec += 1;
-      saveUsage(usage);
-      renderTimerUI();
-      if (remainingSec() <= 0) openTab(cur);
-    } else {
-      renderTimerUI();
+    if (document.visibilityState === "visible" && !smombieLocked) {
+      if (STUDY_KEYS.has(cur)) {
+        studySec += 1;
+        sessionStorage.setItem(STUDY_SEC_KEY, String(studySec));
+      } else if (isTimedKey(cur) && !needsStudyGate(cur) && remainingSec() > 0) {
+        usage.sec += 1;
+        saveUsage(usage);
+        if (remainingSec() <= 0) { openTab(cur); return; }
+      }
     }
+    renderTimerUI();
   }, 1000);
+
+  document.getElementById("studyGateHomeBtn").addEventListener("click", () => openTab("hub"));
+  document.getElementById("studyGateParentBtn").addEventListener("click", openParentModal);
 
   document.getElementById("motionPill").addEventListener("click", ensureMotionPermission);
   document.querySelectorAll("[data-open]").forEach(btn => {
@@ -969,6 +1040,9 @@ iframe.studio-frame.active { display: block; }
       b.classList.toggle("on", Number(b.dataset.min) === cfg.dailyMin);
     });
     document.getElementById("boardFreeChk").checked = cfg.boardFree;
+    document.querySelectorAll("#studyOpts .opt-btn").forEach(b => {
+      b.classList.toggle("on", Number(b.dataset.study) === cfg.studyGateMin);
+    });
     document.getElementById("smombieChk").checked = cfg.smombieOn;
     document.querySelectorAll("#sensOpts .opt-btn").forEach(b => {
       b.classList.toggle("on", b.dataset.sens === cfg.smombieSens);
@@ -1011,9 +1085,27 @@ iframe.studio-frame.active { display: block; }
     saveCfg(cfg);
     openTab(cur);
   });
+  document.querySelectorAll("#studyOpts .opt-btn").forEach(b => {
+    b.addEventListener("click", () => {
+      cfg.studyGateMin = Number(b.dataset.study);
+      saveCfg(cfg);
+      syncCfgUI();
+      openTab(cur);
+    });
+  });
+  document.getElementById("passStudyBtn").addEventListener("click", () => {
+    studySec = Math.max(studySec, cfg.studyGateMin * 60);
+    sessionStorage.setItem(STUDY_SEC_KEY, String(studySec));
+    cfgMsg.textContent = "이번 판 학습 5분 통과 처리했어요!";
+    openTab(cur);
+  });
   document.getElementById("smombieChk").addEventListener("change", e => {
     cfg.smombieOn = e.target.checked;
-    if (!cfg.smombieOn) smombieLocked = false;
+    if (!cfg.smombieOn) {
+      smombieLocked = false;
+      smombieUntil = 0;
+      localStorage.removeItem(SMOMBIE_UNTIL_KEY);
+    }
     saveCfg(cfg);
     syncCfgUI();
     openTab(cur);
