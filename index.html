@@ -129,6 +129,7 @@ html, body {
   margin: 18px 0 10px;
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
 }
 .sec-tag {
@@ -367,7 +368,7 @@ iframe.studio-frame.active { display: block; }
     <div class="hub" id="hubView">
       <div class="hub-inner">
         <h1 class="hub-title">시하의 게임 세상</h1>
-        <p class="hub-sub">시하야, 오늘은 어떤 게임 해볼까? (총 23가지)</p>
+        <p class="hub-sub">시하야, 오늘은 어떤 게임 해볼까? (총 24가지)</p>
 
         <div class="sec-label">📚 공부 · 독서 · 두뇌 퍼즐 <span class="sec-tag free">시간 제한 없음</span></div>
         <div class="cards">
@@ -482,7 +483,7 @@ iframe.studio-frame.active { display: block; }
           </button>
         </div>
 
-        <div class="sec-label">🎮 놀이 · 리듬 · 창작 게임 <span class="sec-tag">놀이 시간 제한</span></div>
+        <div class="sec-label">🎮 놀이 · 리듬 · 창작 게임 9종 <span class="sec-tag">놀이 시간 제한</span></div>
         <div class="cards">
           <button class="studio-card" data-open="cake" type="button">
             <div class="studio-pic emoji" aria-hidden="true">🍰</div>
@@ -538,6 +539,13 @@ iframe.studio-frame.active { display: block; }
             <div>
               <div class="studio-name">마법 대칭 그림판</div>
               <div class="studio-desc">한 번만 그어도 눈꽃·만다라처럼 반짝반짝 대칭 그림</div>
+            </div>
+          </button>
+          <button class="studio-card" data-open="paint" type="button">
+            <div class="studio-pic emoji" aria-hidden="true">🎨</div>
+            <div>
+              <div class="studio-name">숫자 색칠하기</div>
+              <div class="studio-desc">쉬움~도전 12종! 번호 따라 칸 찾으면 근사한 그림 완성</div>
             </div>
           </button>
         </div>
@@ -604,6 +612,7 @@ iframe.studio-frame.active { display: block; }
     <iframe class="studio-frame" id="frame-music" title="뮤직 그림판" allow="autoplay"></iframe>
     <iframe class="studio-frame" id="frame-pet" title="펫 하우스"></iframe>
     <iframe class="studio-frame" id="frame-symmetry" title="마법 대칭 그림판"></iframe>
+    <iframe class="studio-frame" id="frame-paint" title="숫자 색칠하기"></iframe>
   </div>
 
   <nav class="bar" aria-label="스튜디오 선택">
@@ -631,6 +640,7 @@ iframe.studio-frame.active { display: block; }
     <button class="tab" data-tab="music" type="button"><span class="em">🎵</span><span>뮤직그림</span></button>
     <button class="tab" data-tab="pet" type="button"><span class="em">🐱</span><span>펫하우스</span></button>
     <button class="tab" data-tab="symmetry" type="button"><span class="em">✨</span><span>대칭그림</span></button>
+    <button class="tab" data-tab="paint" type="button"><span class="em">🎨</span><span>색칠놀이</span></button>
   </nav>
 </div>
 
@@ -713,7 +723,7 @@ iframe.studio-frame.active { display: block; }
   const KEYS = [
     "reading","science","hanja","english","logic","sort","chosung","wordchain",
     "bluemarble","strategy","halligalli","davinci","uno","quiz","rummy",
-    "cake","rhythm","hidden","block","maze","music","pet","symmetry"
+    "cake","rhythm","hidden","block","maze","music","pet","symmetry","paint"
   ];
   const STUDY_KEYS = new Set(["reading","science","hanja","english","logic","sort","chosung","wordchain"]);
   const BOARD_KEYS = new Set(["bluemarble","strategy","halligalli","davinci","uno","quiz","rummy"]);
@@ -728,7 +738,7 @@ iframe.studio-frame.active { display: block; }
     logic:"스도쿠", sort:"물·상자", chosung:"초성 퀴즈", wordchain:"끝말잇기", bluemarble:"부루마블", strategy:"전략보드",
     halligalli:"할리갈리", davinci:"다빈치 코드", uno:"원카드", quiz:"퀴즈쇼",
     rummy:"루미큐브", cake:"베이커리", rhythm:"리듬게임", hidden:"숨은그림",
-    block:"블록퍼즐", maze:"미로", music:"뮤직그림", pet:"펫하우스", symmetry:"대칭그림"
+    block:"블록퍼즐", maze:"미로", music:"뮤직그림", pet:"펫하우스", symmetry:"대칭그림", paint:"숫자 색칠하기"
   };
 
   function todayStr() {
