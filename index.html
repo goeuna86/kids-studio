@@ -367,7 +367,7 @@ iframe.studio-frame.active { display: block; }
     <div class="hub" id="hubView">
       <div class="hub-inner">
         <h1 class="hub-title">시하의 게임 세상</h1>
-        <p class="hub-sub">시하야, 오늘은 어떤 게임 해볼까? (총 21가지)</p>
+        <p class="hub-sub">시하야, 오늘은 어떤 게임 해볼까? (총 23가지)</p>
 
         <div class="sec-label">📚 공부 · 독서 · 두뇌 퍼즐 <span class="sec-tag free">시간 제한 없음</span></div>
         <div class="cards">
@@ -411,6 +411,20 @@ iframe.studio-frame.active { display: block; }
             <div>
               <div class="studio-name">물 옮기기·상자 밀기</div>
               <div class="studio-desc">색깔 물 정렬 36판 & 소코반 경로 계획 30판</div>
+            </div>
+          </button>
+          <button class="studio-card" data-open="chosung" type="button">
+            <div class="studio-pic emoji study" aria-hidden="true">🔤</div>
+            <div>
+              <div class="studio-name">초성 퀴즈</div>
+              <div class="studio-desc">두 글자 초성 ㄱㅇ → 가위·거울·과일! 10문제·힌트·콤보</div>
+            </div>
+          </button>
+          <button class="studio-card" data-open="wordchain" type="button">
+            <div class="studio-pic emoji study" aria-hidden="true">🔗</div>
+            <div>
+              <div class="studio-name">끝말잇기</div>
+              <div class="studio-desc">AI·가족과 번갈아 단어 이어가기! 두음법칙·힌트·한방 금지</div>
             </div>
           </button>
         </div>
@@ -546,7 +560,7 @@ iframe.studio-frame.active { display: block; }
       <div class="lock-card">
         <div class="lock-em">📚</div>
         <h2 class="lock-title">공부 게임 5분 먼저!</h2>
-        <p class="lock-desc" id="studyGateDesc">한번 켰을 때 독서·과학·한자·영어·스도쿠 중 하나를 5분 이상 하면 놀이 게임이 열려요.</p>
+        <p class="lock-desc" id="studyGateDesc">한번 켰을 때 독서·과학·한자·영어·스도쿠·초성·끝말 중 하나를 5분 이상 하면 놀이 게임이 열려요.</p>
         <div id="studyGateLeft" style="font-family:Jua,Pretendard,sans-serif; font-size:26px; color:var(--accent); margin-bottom:16px">남은 학습 05:00</div>
         <div class="btn-row">
           <button class="btn primary" id="studyGateHomeBtn" type="button">📚 공부 게임 고르기</button>
@@ -559,7 +573,7 @@ iframe.studio-frame.active { display: block; }
       <div class="lock-card">
         <div class="lock-em">⏰</div>
         <h2 class="lock-title">오늘 놀이 시간이 끝났어요!</h2>
-        <p class="lock-desc" id="lockDesc">오늘 정해진 놀이 시간을 모두 썼어요.<br>독서·과학·한자·영어·스도쿠 공부 게임은 계속 할 수 있어요 📚</p>
+        <p class="lock-desc" id="lockDesc">오늘 정해진 놀이 시간을 모두 썼어요.<br>독서·과학·한자·영어·스도쿠·초성·끝말 공부 게임은 계속 할 수 있어요 📚</p>
         <div class="btn-row">
           <button class="btn soft" id="lockHomeBtn" type="button">🏠 홈으로</button>
           <button class="btn primary" id="lockParentBtn" type="button">🔓 부모님 시간 추가</button>
@@ -573,6 +587,8 @@ iframe.studio-frame.active { display: block; }
     <iframe class="studio-frame" id="frame-english" title="영어단어 아케이드"></iframe>
     <iframe class="studio-frame" id="frame-logic" title="스도쿠·네모로직"></iframe>
     <iframe class="studio-frame" id="frame-sort" title="물 옮기기·상자 밀기"></iframe>
+    <iframe class="studio-frame" id="frame-chosung" title="초성 퀴즈"></iframe>
+    <iframe class="studio-frame" id="frame-wordchain" title="끝말잇기"></iframe>
     <iframe class="studio-frame" id="frame-bluemarble" title="패밀리 부루마블"></iframe>
     <iframe class="studio-frame" id="frame-strategy" title="전략 보드게임 3종"></iframe>
     <iframe class="studio-frame" id="frame-halligalli" title="패밀리 할리갈리"></iframe>
@@ -598,6 +614,8 @@ iframe.studio-frame.active { display: block; }
     <button class="tab" data-tab="english" type="button"><span class="em">🔤</span><span>영어</span></button>
     <button class="tab" data-tab="logic" type="button"><span class="em">🔢</span><span>스도쿠</span></button>
     <button class="tab" data-tab="sort" type="button"><span class="em">🧪</span><span>물·상자</span></button>
+    <button class="tab" data-tab="chosung" type="button"><span class="em">🔤</span><span>초성퀴즈</span></button>
+    <button class="tab" data-tab="wordchain" type="button"><span class="em">🔗</span><span>끝말잇기</span></button>
     <button class="tab" data-tab="bluemarble" type="button"><span class="em">🎲</span><span>부루마블</span></button>
     <button class="tab" data-tab="strategy" type="button"><span class="em">♟️</span><span>전략보드</span></button>
     <button class="tab" data-tab="halligalli" type="button"><span class="em">🔔</span><span>할리갈리</span></button>
@@ -629,7 +647,7 @@ iframe.studio-frame.active { display: block; }
   </div>
   <div class="modal" id="cfgStep" style="display:none">
     <h2>⏱️ 놀이 시간 제한 설정</h2>
-    <p>공부·독서·두뇌 퍼즐 6종은 항상 무제한이고, 아래 설정은 놀이·아케이드 게임에 적용돼요.</p>
+    <p>공부·독서·두뇌 퍼즐 8종은 항상 무제한이고, 아래 설정은 놀이·아케이드 게임에 적용돼요.</p>
     <div class="opt-grid" id="minOpts">
       <button class="opt-btn" data-min="15" type="button">15분</button>
       <button class="opt-btn" data-min="20" type="button">20분</button>
@@ -693,11 +711,11 @@ iframe.studio-frame.active { display: block; }
 (function() {
   const baseHref = location.href.split("?")[0].split("#")[0].replace(/[^/]*$/, "");
   const KEYS = [
-    "reading","science","hanja","english","logic","sort",
+    "reading","science","hanja","english","logic","sort","chosung","wordchain",
     "bluemarble","strategy","halligalli","davinci","uno","quiz","rummy",
     "cake","rhythm","hidden","block","maze","music","pet","symmetry"
   ];
-  const STUDY_KEYS = new Set(["reading","science","hanja","english","logic","sort"]);
+  const STUDY_KEYS = new Set(["reading","science","hanja","english","logic","sort","chosung","wordchain"]);
   const BOARD_KEYS = new Set(["bluemarble","strategy","halligalli","davinci","uno","quiz","rummy"]);
 
   const CFG_KEY = "ks:limit:cfg";
@@ -707,7 +725,7 @@ iframe.studio-frame.active { display: block; }
   const STUDY_SEC_KEY = "ks:study:sec";
   const GAME_NAMES = {
     hub:"홈", reading:"독서 퀘스트", science:"과학·사회", hanja:"한자 6급", english:"영어단어",
-    logic:"스도쿠", sort:"물·상자", bluemarble:"부루마블", strategy:"전략보드",
+    logic:"스도쿠", sort:"물·상자", chosung:"초성 퀴즈", wordchain:"끝말잇기", bluemarble:"부루마블", strategy:"전략보드",
     halligalli:"할리갈리", davinci:"다빈치 코드", uno:"원카드", quiz:"퀴즈쇼",
     rummy:"루미큐브", cake:"베이커리", rhythm:"리듬게임", hidden:"숨은그림",
     block:"블록퍼즐", maze:"미로", music:"뮤직그림", pet:"펫하우스", symmetry:"대칭그림"
@@ -944,7 +962,7 @@ iframe.studio-frame.active { display: block; }
     if (gated) {
       const left = Math.max(0, cfg.studyGateMin * 60 - studySec);
       document.getElementById("studyGateDesc").textContent =
-        "한번 켰을 때 독서·과학·한자·영어·스도쿠 중 하나를 " + cfg.studyGateMin + "분 이상 하면 보드·놀이 게임이 열려요.";
+        "한번 켰을 때 독서·과학·한자·영어·스도쿠·초성·끝말 중 하나를 " + cfg.studyGateMin + "분 이상 하면 보드·놀이 게임이 열려요.";
       document.getElementById("studyGateLeft").textContent = "남은 학습 " + fmtSec(left);
     }
     updateMotionPill();
