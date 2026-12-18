@@ -17,6 +17,9 @@
   --quiet: #565B63;
   --key: #111214;
   --on-key: #FFFFFF;
+  --accent: #3B82F6;
+  --warn: #EF4444;
+  --ok: #10B981;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -48,6 +51,47 @@ html, body {
   height: 100vh;
   height: 100dvh;
 }
+.topbar {
+  background: var(--card);
+  padding: calc(6px + env(safe-area-inset-top)) 12px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid var(--fill);
+  flex-shrink: 0;
+  z-index: 12;
+}
+.timer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--fill);
+  color: var(--text);
+  padding: 6px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.timer-pill.low { background: #FEE2E2; color: #B91C1C; }
+.timer-pill.free { background: #D1FAE5; color: #065F46; }
+@media (prefers-color-scheme: dark) {
+  .timer-pill.low { background: #4C1D1D; color: #FCA5A5; }
+  .timer-pill.free { background: #143A2C; color: #6EE7B7; }
+}
+.parent-btn {
+  appearance: none;
+  border: none;
+  background: var(--fill);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 7px 12px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 34px;
+}
 .stage {
   position: relative;
   flex: 1;
@@ -58,13 +102,13 @@ html, body {
   position: absolute;
   inset: 0;
   overflow-y: auto;
-  padding: 20px 16px 28px;
+  padding: 18px 16px 28px;
   background: var(--ground);
   z-index: 2;
 }
 .hub.hidden { display: none; }
 .hub-inner {
-  max-width: 760px;
+  max-width: 780px;
   margin: 0 auto;
 }
 .hub-title {
@@ -76,13 +120,29 @@ html, body {
 .hub-sub {
   font-size: 14px;
   color: var(--quiet);
-  margin: 6px 0 18px;
+  margin: 6px 0 14px;
 }
 .sec-label {
   font-family: Jua, Pretendard, sans-serif;
   font-size: 16px;
   color: var(--quiet);
   margin: 18px 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sec-tag {
+  font-family: Pretendard, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--quiet);
+}
+.sec-tag.free { background: #D1FAE5; color: #065F46; }
+@media (prefers-color-scheme: dark) {
+  .sec-tag.free { background: #143A2C; color: #6EE7B7; }
 }
 .cards {
   display: grid;
@@ -98,13 +158,13 @@ html, body {
   background: var(--card);
   color: var(--text);
   border-radius: 20px;
-  padding: 15px 16px;
+  padding: 14px 16px;
   text-align: left;
   cursor: pointer;
   display: flex;
   align-items: center;
   gap: 14px;
-  min-height: 88px;
+  min-height: 84px;
   font: inherit;
   transition: transform 120ms ease-out;
 }
@@ -118,28 +178,28 @@ html, body {
 .studio-pic.emoji {
   display: grid;
   place-items: center;
-  font-size: 28px;
+  font-size: 26px;
   line-height: 1;
   border-radius: 14px;
   background: linear-gradient(135deg, #FFD1EC, #FFE6A8);
 }
-.studio-pic.study {
-  background: linear-gradient(135deg, #CBE8FF, #D6F8DF);
-}
+.studio-pic.study { background: linear-gradient(135deg, #CBE8FF, #D6F8DF); }
+.studio-pic.board { background: linear-gradient(135deg, #E2D4FF, #FFDAB9); }
 @media (prefers-color-scheme: dark) {
   .studio-pic.emoji { background: linear-gradient(135deg, #5A2B52, #5A4A1F); }
   .studio-pic.study { background: linear-gradient(135deg, #1E3E5C, #1F4E35); }
+  .studio-pic.board { background: linear-gradient(135deg, #3D2E5E, #5A3B22); }
 }
 .studio-name {
   font-family: Jua, Pretendard, sans-serif;
-  font-size: 18px;
+  font-size: 17px;
   line-height: 1.25;
 }
 .studio-desc {
   font-size: 13px;
   color: var(--quiet);
   margin-top: 3px;
-  line-height: 1.38;
+  line-height: 1.35;
 }
 iframe.studio-frame {
   position: absolute;
@@ -150,8 +210,108 @@ iframe.studio-frame {
   display: none;
   background: var(--ground);
 }
-iframe.studio-frame.active {
-  display: block;
+iframe.studio-frame.active { display: block; }
+.lock-screen {
+  position: absolute;
+  inset: 0;
+  background: var(--ground);
+  z-index: 8;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+}
+.lock-screen.show { display: flex; }
+.lock-card {
+  background: var(--card);
+  border-radius: 24px;
+  padding: 28px 22px;
+  max-width: 360px;
+  width: 100%;
+  box-shadow: 0 12px 32px rgb(0 0 0 / .08);
+}
+.lock-em { font-size: 48px; margin-bottom: 10px; }
+.lock-title { font-family: Jua, Pretendard, sans-serif; font-size: 22px; margin: 0 0 8px; }
+.lock-desc { font-size: 14px; color: var(--quiet); line-height: 1.5; margin: 0 0 18px; }
+.btn-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.btn {
+  appearance: none;
+  border: none;
+  border-radius: 14px;
+  padding: 12px 16px;
+  min-height: 44px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn.primary { background: var(--key); color: var(--on-key); }
+.btn.soft { background: var(--fill); color: var(--text); }
+.modal-back {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / .48);
+  z-index: 30;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.modal-back.show { display: flex; }
+.modal {
+  background: var(--card);
+  color: var(--text);
+  border-radius: 22px;
+  padding: 20px;
+  max-width: 380px;
+  width: 100%;
+  max-height: 85dvh;
+  overflow-y: auto;
+}
+.modal h2 { font-family: Jua, Pretendard, sans-serif; font-size: 20px; margin: 0 0 6px; }
+.modal p { font-size: 13px; color: var(--quiet); margin: 0 0 14px; line-height: 1.45; }
+.pin-input {
+  width: 100%;
+  font: inherit;
+  font-size: 22px;
+  font-weight: 700;
+  text-align: center;
+  letter-spacing: 8px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 2px solid var(--fill);
+  background: var(--ground);
+  color: var(--text);
+  margin-bottom: 10px;
+}
+.err-msg { color: var(--warn); font-size: 12px; min-height: 16px; margin-bottom: 8px; text-align: center; }
+.opt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+.opt-btn {
+  appearance: none;
+  border: 2px solid transparent;
+  background: var(--fill);
+  color: var(--text);
+  border-radius: 12px;
+  padding: 10px 6px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.opt-btn.on { border-color: var(--accent); background: rgb(59 130 246 / .14); color: var(--accent); }
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--fill);
+  margin-bottom: 12px;
+  font-size: 13px;
+  font-weight: 600;
 }
 .bar {
   background: var(--card);
@@ -172,7 +332,7 @@ iframe.studio-frame.active {
   background: transparent;
   color: var(--quiet);
   flex: 0 0 auto;
-  min-width: 60px;
+  min-width: 58px;
   min-height: 48px;
   border-radius: 12px;
   display: flex;
@@ -189,34 +349,36 @@ iframe.studio-frame.active {
   padding: 4px 8px;
 }
 .tab .em { font-size: 17px; line-height: 1; }
-.tab.active {
-  background: var(--fill);
-  color: var(--text);
-}
+.tab.active { background: var(--fill); color: var(--text); }
 </style>
 </head>
 <body>
 <div class="shell">
+  <header class="topbar">
+    <div class="timer-pill" id="timerPill">⏱️ 오늘 놀이 시간 15:00</div>
+    <button class="parent-btn" id="openParentBtn" type="button">🔒 부모님 설정</button>
+  </header>
+
   <div class="stage">
     <div class="hub" id="hubView">
       <div class="hub-inner">
         <h1 class="hub-title">시하의 게임 세상</h1>
-        <p class="hub-sub">시하야, 오늘은 어떤 게임 해볼까? (총 13가지)</p>
+        <p class="hub-sub">시하야, 오늘은 어떤 게임 해볼까? (총 21가지)</p>
 
-        <div class="sec-label">📚 똑똑 공부 · 독서 게임</div>
+        <div class="sec-label">📚 공부 · 독서 · 두뇌 퍼즐 <span class="sec-tag free">시간 제한 없음</span></div>
         <div class="cards">
           <button class="studio-card" data-open="reading" type="button">
             <div class="studio-pic emoji study" aria-hidden="true">📚</div>
             <div>
               <div class="studio-name">초등 독서 퀘스트</div>
-              <div class="studio-desc">추천 도서 24권 줄거리·독해·빈칸 어휘 퀴즈 & 종이책 도장</div>
+              <div class="studio-desc">초2~4 필독서 48권! 추론·비판 독해·어휘 퀴즈 & 종이책 도장</div>
             </div>
           </button>
           <button class="studio-card" data-open="science" type="button">
             <div class="studio-pic emoji study" aria-hidden="true">🔬</div>
             <div>
               <div class="studio-name">과학·사회 구조독해</div>
-              <div class="studio-desc">과학 10편·사회 10편 문단 구조 잡기 & 낱말 사전 탐정단</div>
+              <div class="studio-desc">과학 10편·사회 10편 문단 뼈대 잡기 & 낱말 사전 탐정단</div>
             </div>
           </button>
           <button class="studio-card" data-open="hanja" type="button">
@@ -233,10 +395,84 @@ iframe.studio-frame.active {
               <div class="studio-desc">110단어 영단어 비 막기·가운데 스펠링 채우기·콤보 배틀</div>
             </div>
           </button>
+          <button class="studio-card" data-open="logic" type="button">
+            <div class="studio-pic emoji study" aria-hidden="true">🔢</div>
+            <div>
+              <div class="studio-name">스도쿠·네모로직</div>
+              <div class="studio-desc">4×4~9×9 스도쿠 36판 & 숨은 그림 네모로직 32판</div>
+            </div>
+          </button>
+          <button class="studio-card" data-open="sort" type="button">
+            <div class="studio-pic emoji study" aria-hidden="true">🧪</div>
+            <div>
+              <div class="studio-name">물 옮기기·상자 밀기</div>
+              <div class="studio-desc">색깔 물 정렬 36판 & 소코반 경로 계획 30판</div>
+            </div>
+          </button>
         </div>
 
-        <div class="sec-label">🎮 두뇌 · 리듬 · 창작 게임</div>
+        <div class="sec-label">👨‍👩‍👧 가족 보드 · 파티 게임 <span class="sec-tag" id="boardTag">놀이 시간 적용</span></div>
         <div class="cards">
+          <button class="studio-card" data-open="bluemarble" type="button">
+            <div class="studio-pic emoji board" aria-hidden="true">🎲</div>
+            <div>
+              <div class="studio-name">패밀리 부루마블</div>
+              <div class="studio-desc">최대 4인 다같이 & AI 대결! 도시 사고 호텔 짓고 통행료 받기</div>
+            </div>
+          </button>
+          <button class="studio-card" data-open="strategy" type="button">
+            <div class="studio-pic emoji board" aria-hidden="true">♟️</div>
+            <div>
+              <div class="studio-name">전략 보드게임 3종</div>
+              <div class="studio-desc">오목·도트&박스·리버시! 2인 가족 대전 & 고수 AI</div>
+            </div>
+          </button>
+          <button class="studio-card" data-open="halligalli" type="button">
+            <div class="studio-pic emoji board" aria-hidden="true">🔔</div>
+            <div>
+              <div class="studio-name">패밀리 할리갈리</div>
+              <div class="studio-desc">가운데 폰 놓고 5개 맞추면 먼저 종 치기! 2~4인 동시 터치</div>
+            </div>
+          </button>
+          <button class="studio-card" data-open="davinci" type="button">
+            <div class="studio-pic emoji board" aria-hidden="true">🕵️</div>
+            <div>
+              <div class="studio-name">다빈치 코드</div>
+              <div class="studio-desc">오름차순 규칙으로 상대 숫자 타일 추리하기! 2~4인 & AI</div>
+            </div>
+          </button>
+          <button class="studio-card" data-open="uno" type="button">
+            <div class="studio-pic emoji board" aria-hidden="true">🃏</div>
+            <div>
+              <div class="studio-name">패밀리 원카드·우노</div>
+              <div class="studio-desc">+2/+4 누적 공격 & 원카드 외치기! 2~4인 & AI</div>
+            </div>
+          </button>
+          <button class="studio-card" data-open="quiz" type="button">
+            <div class="studio-pic emoji board" aria-hidden="true">🎤</div>
+            <div>
+              <div class="studio-name">가족 초성·스피드 퀴즈</div>
+              <div class="studio-desc">초성 229문제 & 60초 몸으로 말해요 220단어 팀 대결</div>
+            </div>
+          </button>
+          <button class="studio-card" data-open="rummy" type="button">
+            <div class="studio-pic emoji board" aria-hidden="true">🀄</div>
+            <div>
+              <div class="studio-name">미니 루미큐브</div>
+              <div class="studio-desc">판 위 타일 재배열 작업대 & 고수 마스터 여우랑 한 판</div>
+            </div>
+          </button>
+        </div>
+
+        <div class="sec-label">🎮 놀이 · 리듬 · 창작 게임 <span class="sec-tag">놀이 시간 제한</span></div>
+        <div class="cards">
+          <button class="studio-card" data-open="cake" type="button">
+            <div class="studio-pic emoji" aria-hidden="true">🍰</div>
+            <div>
+              <div class="studio-name">베이커리 타이쿤</div>
+              <div class="studio-desc">시간 안에 색 배합·레시피 맞춰 서빙하고 가게 키우기!</div>
+            </div>
+          </button>
           <button class="studio-card" data-open="rhythm" type="button">
             <div class="studio-pic emoji" aria-hidden="true">🎶</div>
             <div>
@@ -249,13 +485,6 @@ iframe.studio-frame.active {
             <div>
               <div class="studio-name">진짜 숨은그림찾기</div>
               <div class="studio-desc">마법 도서관·우주·바닷속 6세계 그림 속 72개 보물 찾기</div>
-            </div>
-          </button>
-          <button class="studio-card" data-open="rummy" type="button">
-            <div class="studio-pic emoji" aria-hidden="true">🃏</div>
-            <div>
-              <div class="studio-name">미니 루미큐브</div>
-              <div class="studio-desc">판 위 타일 재배열까지! 루미·모모·고수 여우랑 한 판</div>
             </div>
           </button>
           <button class="studio-card" data-open="block" type="button">
@@ -293,29 +522,43 @@ iframe.studio-frame.active {
               <div class="studio-desc">한 번만 그어도 눈꽃·만다라처럼 반짝반짝 대칭 그림</div>
             </div>
           </button>
-          <button class="studio-card" data-open="cake" type="button">
-            <div class="studio-pic emoji" aria-hidden="true">🍰</div>
-            <div>
-              <div class="studio-name">케이크 스튜디오</div>
-              <div class="studio-desc">동물 손님 주문 받아 3단 케이크 꾸미기 미션</div>
-            </div>
-          </button>
         </div>
       </div>
     </div>
+
+    <div class="lock-screen" id="lockScreen">
+      <div class="lock-card">
+        <div class="lock-em">⏰</div>
+        <h2 class="lock-title">오늘 놀이 시간이 끝났어요!</h2>
+        <p class="lock-desc" id="lockDesc">오늘 정해진 놀이 시간을 모두 썼어요.<br>독서·과학·한자·영어·스도쿠 공부 게임은 계속 할 수 있어요 📚</p>
+        <div class="btn-row">
+          <button class="btn soft" id="lockHomeBtn" type="button">🏠 홈으로</button>
+          <button class="btn primary" id="lockParentBtn" type="button">🔓 부모님 시간 추가</button>
+        </div>
+      </div>
+    </div>
+
     <iframe class="studio-frame" id="frame-reading" title="초등 독서 퀘스트"></iframe>
     <iframe class="studio-frame" id="frame-science" title="과학·사회 구조독해"></iframe>
     <iframe class="studio-frame" id="frame-hanja" title="한자 6급 마스터"></iframe>
     <iframe class="studio-frame" id="frame-english" title="영어단어 아케이드"></iframe>
+    <iframe class="studio-frame" id="frame-logic" title="스도쿠·네모로직"></iframe>
+    <iframe class="studio-frame" id="frame-sort" title="물 옮기기·상자 밀기"></iframe>
+    <iframe class="studio-frame" id="frame-bluemarble" title="패밀리 부루마블"></iframe>
+    <iframe class="studio-frame" id="frame-strategy" title="전략 보드게임 3종"></iframe>
+    <iframe class="studio-frame" id="frame-halligalli" title="패밀리 할리갈리"></iframe>
+    <iframe class="studio-frame" id="frame-davinci" title="다빈치 코드"></iframe>
+    <iframe class="studio-frame" id="frame-uno" title="패밀리 원카드·우노"></iframe>
+    <iframe class="studio-frame" id="frame-quiz" title="가족 초성·스피드 퀴즈"></iframe>
+    <iframe class="studio-frame" id="frame-rummy" title="미니 루미큐브"></iframe>
+    <iframe class="studio-frame" id="frame-cake" title="베이커리 타이쿤"></iframe>
     <iframe class="studio-frame" id="frame-rhythm" title="K-POP 리듬게임" allow="autoplay"></iframe>
     <iframe class="studio-frame" id="frame-hidden" title="진짜 숨은그림찾기"></iframe>
-    <iframe class="studio-frame" id="frame-rummy" title="미니 루미큐브"></iframe>
     <iframe class="studio-frame" id="frame-block" title="네온 블록 퍼즐" allow="autoplay"></iframe>
     <iframe class="studio-frame" id="frame-maze" title="미로·짝찾기 챌린지"></iframe>
     <iframe class="studio-frame" id="frame-music" title="뮤직 그림판" allow="autoplay"></iframe>
     <iframe class="studio-frame" id="frame-pet" title="펫 하우스"></iframe>
     <iframe class="studio-frame" id="frame-symmetry" title="마법 대칭 그림판"></iframe>
-    <iframe class="studio-frame" id="frame-cake" title="케이크 스튜디오"></iframe>
   </div>
 
   <nav class="bar" aria-label="스튜디오 선택">
@@ -324,32 +567,181 @@ iframe.studio-frame.active {
     <button class="tab" data-tab="science" type="button"><span class="em">🔬</span><span>과학사회</span></button>
     <button class="tab" data-tab="hanja" type="button"><span class="em">🀄</span><span>한자6급</span></button>
     <button class="tab" data-tab="english" type="button"><span class="em">🔤</span><span>영어</span></button>
+    <button class="tab" data-tab="logic" type="button"><span class="em">🔢</span><span>스도쿠</span></button>
+    <button class="tab" data-tab="sort" type="button"><span class="em">🧪</span><span>물·상자</span></button>
+    <button class="tab" data-tab="bluemarble" type="button"><span class="em">🎲</span><span>부루마블</span></button>
+    <button class="tab" data-tab="strategy" type="button"><span class="em">♟️</span><span>전략보드</span></button>
+    <button class="tab" data-tab="halligalli" type="button"><span class="em">🔔</span><span>할리갈리</span></button>
+    <button class="tab" data-tab="davinci" type="button"><span class="em">🕵️</span><span>다빈치</span></button>
+    <button class="tab" data-tab="uno" type="button"><span class="em">🃏</span><span>원카드</span></button>
+    <button class="tab" data-tab="quiz" type="button"><span class="em">🎤</span><span>퀴즈쇼</span></button>
+    <button class="tab" data-tab="rummy" type="button"><span class="em">🀄</span><span>루미큐브</span></button>
+    <button class="tab" data-tab="cake" type="button"><span class="em">🍰</span><span>베이커리</span></button>
     <button class="tab" data-tab="rhythm" type="button"><span class="em">🎶</span><span>리듬</span></button>
     <button class="tab" data-tab="hidden" type="button"><span class="em">🔍</span><span>숨은그림</span></button>
-    <button class="tab" data-tab="rummy" type="button"><span class="em">🃏</span><span>루미큐브</span></button>
     <button class="tab" data-tab="block" type="button"><span class="em">🧱</span><span>블록</span></button>
     <button class="tab" data-tab="maze" type="button"><span class="em">🗺️</span><span>미로</span></button>
     <button class="tab" data-tab="music" type="button"><span class="em">🎵</span><span>뮤직그림</span></button>
     <button class="tab" data-tab="pet" type="button"><span class="em">🐱</span><span>펫하우스</span></button>
     <button class="tab" data-tab="symmetry" type="button"><span class="em">✨</span><span>대칭그림</span></button>
-    <button class="tab" data-tab="cake" type="button"><span class="em">🍰</span><span>케이크</span></button>
   </nav>
+</div>
+
+<div class="modal-back" id="parentModal">
+  <div class="modal" id="pinStep">
+    <h2>🔒 부모님 확인</h2>
+    <p>비밀번호 4자리를 입력해 주세요. (기본 비밀번호: <strong>1234</strong>)</p>
+    <input class="pin-input" id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
+    <div class="err-msg" id="pinErr"></div>
+    <div class="btn-row">
+      <button class="btn soft" id="pinCancelBtn" type="button">닫기</button>
+      <button class="btn primary" id="pinOkBtn" type="button">확인</button>
+    </div>
+  </div>
+  <div class="modal" id="cfgStep" style="display:none">
+    <h2>⏱️ 놀이 시간 제한 설정</h2>
+    <p>공부·독서·두뇌 퍼즐 6종은 항상 무제한이고, 아래 설정은 놀이·아케이드 게임에 적용돼요.</p>
+    <div class="opt-grid" id="minOpts">
+      <button class="opt-btn" data-min="15" type="button">15분</button>
+      <button class="opt-btn" data-min="20" type="button">20분</button>
+      <button class="opt-btn" data-min="30" type="button">30분</button>
+      <button class="opt-btn" data-min="45" type="button">45분</button>
+      <button class="opt-btn" data-min="60" type="button">60분</button>
+      <button class="opt-btn" data-min="0" type="button">제한 없음</button>
+    </div>
+    <label class="toggle-row">
+      <span>가족 보드게임(부루마블 등)은 제한 없이 허용</span>
+      <input id="boardFreeChk" type="checkbox">
+    </label>
+    <div class="btn-row" style="margin-bottom:14px">
+      <button class="btn soft" id="add10Btn" type="button">+10분 추가</button>
+      <button class="btn soft" id="resetTodayBtn" type="button">오늘 시간 초기화</button>
+    </div>
+    <div style="border-top:1px solid var(--fill); padding-top:12px; margin-bottom:12px">
+      <p style="margin-bottom:6px">비밀번호(4자리) 바꾸기</p>
+      <div style="display:flex; gap:8px">
+        <input class="pin-input" id="newPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="새 PIN" style="margin:0; font-size:16px; letter-spacing:4px; padding:8px">
+        <button class="btn soft" id="savePinBtn" type="button" style="white-space:nowrap">변경</button>
+      </div>
+      <div class="err-msg" id="cfgMsg" style="color:var(--ok); margin-top:4px; margin-bottom:0"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn primary" id="cfgCloseBtn" type="button" style="width:100%">완료</button>
+    </div>
+  </div>
 </div>
 
 <script src="studios.js"></script>
 <script>
 (function() {
   const baseHref = location.href.split("?")[0].split("#")[0].replace(/[^/]*$/, "");
+  const KEYS = [
+    "reading","science","hanja","english","logic","sort",
+    "bluemarble","strategy","halligalli","davinci","uno","quiz","rummy",
+    "cake","rhythm","hidden","block","maze","music","pet","symmetry"
+  ];
+  const STUDY_KEYS = new Set(["reading","science","hanja","english","logic","sort"]);
+  const BOARD_KEYS = new Set(["bluemarble","strategy","halligalli","davinci","uno","quiz","rummy"]);
+
+  const CFG_KEY = "ks:limit:cfg";
+  const USE_KEY = "ks:limit:usage";
+
+  function todayStr() {
+    const d = new Date();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return d.getFullYear() + "-" + m + "-" + day;
+  }
+
+  function loadCfg() {
+    try {
+      const c = JSON.parse(localStorage.getItem(CFG_KEY) || "{}");
+      return {
+        pin: typeof c.pin === "string" && /^\d{4}$/.test(c.pin) ? c.pin : "1234",
+        dailyMin: typeof c.dailyMin === "number" ? c.dailyMin : 15,
+        boardFree: !!c.boardFree
+      };
+    } catch (e) {
+      return { pin: "1234", dailyMin: 15, boardFree: false };
+    }
+  }
+  function saveCfg(c) { localStorage.setItem(CFG_KEY, JSON.stringify(c)); }
+
+  function loadUsage() {
+    const t = todayStr();
+    try {
+      const u = JSON.parse(localStorage.getItem(USE_KEY) || "{}");
+      if (u.date === t) return { date: t, sec: Number(u.sec) || 0, bonusMin: Number(u.bonusMin) || 0 };
+    } catch (e) {}
+    return { date: t, sec: 0, bonusMin: 0 };
+  }
+  function saveUsage(u) { localStorage.setItem(USE_KEY, JSON.stringify(u)); }
+
+  let cfg = loadCfg();
+  let usage = loadUsage();
   let cur = sessionStorage.getItem("ks:tab") || "hub";
-  const KEYS = ["reading", "science", "hanja", "english", "rhythm", "hidden", "rummy", "block", "maze", "music", "pet", "symmetry", "cake"];
+
+  function isTimedKey(k) {
+    if (k === "hub" || STUDY_KEYS.has(k)) return false;
+    if (BOARD_KEYS.has(k) && cfg.boardFree) return false;
+    return cfg.dailyMin > 0;
+  }
+
+  function remainingSec() {
+    if (cfg.dailyMin <= 0) return Infinity;
+    const total = (cfg.dailyMin + usage.bonusMin) * 60;
+    return Math.max(0, total - usage.sec);
+  }
+
+  function fmtSec(s) {
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
+  }
+
+  function renderTimerUI() {
+    const pill = document.getElementById("timerPill");
+    const boardTag = document.getElementById("boardTag");
+    boardTag.textContent = cfg.boardFree ? "제한 없음 (가족 모드)" : (cfg.dailyMin > 0 ? "놀이 시간 적용" : "제한 없음");
+    boardTag.classList.toggle("free", cfg.boardFree || cfg.dailyMin <= 0);
+
+    if (cfg.dailyMin <= 0) {
+      pill.textContent = "⏱️ 놀이 시간 무제한";
+      pill.className = "timer-pill free";
+    } else if (cur !== "hub" && !isTimedKey(cur)) {
+      pill.textContent = "📚 공부·두뇌 게임 무제한";
+      pill.className = "timer-pill free";
+    } else {
+      const rem = remainingSec();
+      pill.textContent = rem > 0 ? ("⏱️ 오늘 놀이 시간 " + fmtSec(rem)) : "🔒 오늘 놀이 시간 종료";
+      pill.className = "timer-pill" + (rem <= 180 ? " low" : "");
+    }
+
+    const locked = isTimedKey(cur) && remainingSec() <= 0;
+    const lockEl = document.getElementById("lockScreen");
+    lockEl.classList.toggle("show", locked);
+    if (locked) {
+      document.getElementById("lockDesc").textContent =
+        "오늘 정해진 놀이 시간(" + (cfg.dailyMin + usage.bonusMin) + "분)을 모두 썼어요. 공부·독서·두뇌 퍼즐은 계속 할 수 있어요!";
+      KEYS.forEach(k => {
+        const f = document.getElementById("frame-" + k);
+        if (f) {
+          f.classList.remove("active");
+          try { if (f.contentWindow) f.contentWindow.postMessage({ type: "ks:visibility", hidden: true }, "*"); } catch (e) {}
+        }
+      });
+    }
+  }
 
   function openTab(name) {
+    if (!KEYS.includes(name)) name = "hub";
     cur = name;
     sessionStorage.setItem("ks:tab", name);
     document.getElementById("hubView").classList.toggle("hidden", name !== "hub");
+    const locked = isTimedKey(name) && remainingSec() <= 0;
     KEYS.forEach(k => {
       const f = document.getElementById("frame-" + k);
-      const on = (k === name);
+      const on = (k === name) && !locked;
       if (on && !f.dataset.loaded && window.STUDIO_HTML && window.STUDIO_HTML[k]) {
         const raw = window.STUDIO_HTML[k];
         const withBase = raw.replace("<head>", "<head><base href=\"" + baseHref + "\">");
@@ -358,21 +750,109 @@ iframe.studio-frame.active {
       }
       f.classList.toggle("active", on);
       try {
-        if (f.contentWindow) {
-          f.contentWindow.postMessage({ type: "ks:visibility", hidden: !on }, "*");
-        }
+        if (f.contentWindow) f.contentWindow.postMessage({ type: "ks:visibility", hidden: !on }, "*");
       } catch (e) {}
     });
-    document.querySelectorAll(".tab").forEach(b => {
-      b.classList.toggle("active", b.dataset.tab === name);
-    });
+    document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+    renderTimerUI();
   }
+
+  setInterval(() => {
+    const t = todayStr();
+    if (usage.date !== t) usage = { date: t, sec: 0, bonusMin: 0 };
+    if (document.visibilityState === "visible" && isTimedKey(cur) && remainingSec() > 0) {
+      usage.sec += 1;
+      saveUsage(usage);
+      renderTimerUI();
+      if (remainingSec() <= 0) openTab(cur);
+    } else {
+      renderTimerUI();
+    }
+  }, 1000);
 
   document.querySelectorAll("[data-open]").forEach(btn => {
     btn.addEventListener("click", () => openTab(btn.dataset.open));
   });
   document.querySelectorAll(".tab").forEach(btn => {
     btn.addEventListener("click", () => openTab(btn.dataset.tab));
+  });
+  document.getElementById("lockHomeBtn").addEventListener("click", () => openTab("hub"));
+
+  const modal = document.getElementById("parentModal");
+  const pinStep = document.getElementById("pinStep");
+  const cfgStep = document.getElementById("cfgStep");
+  const pinInput = document.getElementById("pinInput");
+  const pinErr = document.getElementById("pinErr");
+  const cfgMsg = document.getElementById("cfgMsg");
+
+  function openParentModal() {
+    pinStep.style.display = "block";
+    cfgStep.style.display = "none";
+    pinInput.value = "";
+    pinErr.textContent = "";
+    cfgMsg.textContent = "";
+    modal.classList.add("show");
+    setTimeout(() => pinInput.focus(), 50);
+  }
+  function syncCfgUI() {
+    document.querySelectorAll("#minOpts .opt-btn").forEach(b => {
+      b.classList.toggle("on", Number(b.dataset.min) === cfg.dailyMin);
+    });
+    document.getElementById("boardFreeChk").checked = cfg.boardFree;
+  }
+
+  document.getElementById("openParentBtn").addEventListener("click", openParentModal);
+  document.getElementById("lockParentBtn").addEventListener("click", openParentModal);
+  document.getElementById("pinCancelBtn").addEventListener("click", () => modal.classList.remove("show"));
+  document.getElementById("pinOkBtn").addEventListener("click", () => {
+    if (pinInput.value.trim() === cfg.pin) {
+      pinStep.style.display = "none";
+      cfgStep.style.display = "block";
+      syncCfgUI();
+    } else {
+      pinErr.textContent = "비밀번호가 맞지 않아요.";
+      pinInput.value = "";
+    }
+  });
+  document.querySelectorAll("#minOpts .opt-btn").forEach(b => {
+    b.addEventListener("click", () => {
+      cfg.dailyMin = Number(b.dataset.min);
+      saveCfg(cfg);
+      syncCfgUI();
+      openTab(cur);
+    });
+  });
+  document.getElementById("boardFreeChk").addEventListener("change", e => {
+    cfg.boardFree = e.target.checked;
+    saveCfg(cfg);
+    openTab(cur);
+  });
+  document.getElementById("add10Btn").addEventListener("click", () => {
+    usage.bonusMin += 10;
+    saveUsage(usage);
+    cfgMsg.textContent = "오늘 놀이 시간 +10분 추가했어요!";
+    openTab(cur);
+  });
+  document.getElementById("resetTodayBtn").addEventListener("click", () => {
+    usage = { date: todayStr(), sec: 0, bonusMin: 0 };
+    saveUsage(usage);
+    cfgMsg.textContent = "오늘 사용 시간을 초기화했어요!";
+    openTab(cur);
+  });
+  document.getElementById("savePinBtn").addEventListener("click", () => {
+    const np = document.getElementById("newPinInput").value.trim();
+    if (!/^\d{4}$/.test(np)) {
+      cfgMsg.textContent = "숫자 4자리로 입력해 주세요.";
+      return;
+    }
+    cfg.pin = np;
+    saveCfg(cfg);
+    document.getElementById("newPinInput").value = "";
+    cfgMsg.textContent = "비밀번호가 변경되었어요!";
+  });
+  document.getElementById("cfgCloseBtn").addEventListener("click", () => {
+    modal.classList.remove("show");
+    openTab(cur);
   });
 
   openTab(cur);
