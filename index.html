@@ -533,10 +533,8 @@ iframe.studio-frame.active { display: block; }
       <div class="lock-card">
         <div class="lock-em">🚶‍♀️</div>
         <h2 class="lock-title">걸으면서 보면 위험해요!</h2>
-        <p class="lock-desc" id="smombieDesc">자리에 멈춰 앉아서 게임해 주세요.<br>움직임이 멈추면 잠시 후 다시 열려요.</p>
-        <div class="btn-row">
-          <button class="btn primary" id="smombieResumeBtn" type="button">✅ 자리에 앉았어요</button>
-        </div>
+        <p class="lock-desc" id="smombieDesc">걸으면서 게임해서 1분 동안 멈췄어요.<br>안전한 곳에 앉아서 잠시만 기다려 주세요.</p>
+        <div id="smombieCount" style="font-family:Jua,Pretendard,sans-serif; font-size:28px; color:var(--warn); margin-bottom:14px">60초</div>
       </div>
     </div>
 
@@ -755,6 +753,8 @@ iframe.studio-frame.active { display: block; }
     smombieLocked = true;
     smombieLockAt = Date.now();
     lastMotionAt = Date.now();
+    const cEl = document.getElementById("smombieCount");
+    if (cEl) cEl.textContent = "60초";
     playSmombieAlarm();
     const now = Date.now();
     if (now - lastLogAt > 10000 || isTest) {
@@ -918,10 +918,16 @@ iframe.studio-frame.active { display: block; }
   setInterval(() => {
     const t = todayStr();
     if (usage.date !== t) usage = { date: t, sec: 0, bonusMin: 0 };
-    if (smombieLocked && Date.now() - lastMotionAt > 3500 && Date.now() - smombieLockAt > 3500) {
-      smombieLocked = false;
-      openTab(cur);
-      return;
+    if (smombieLocked) {
+      const left = Math.max(0, 60 - Math.floor((Date.now() - smombieLockAt) / 1000));
+      const cEl = document.getElementById("smombieCount");
+      if (cEl) cEl.textContent = left + "초";
+      if (left <= 0) {
+        smombieLocked = false;
+        stepTimes = [];
+        openTab(cur);
+        return;
+      }
     }
     if (document.visibilityState === "visible" && isTimedKey(cur) && remainingSec() > 0 && !smombieLocked) {
       usage.sec += 1;
@@ -934,12 +940,6 @@ iframe.studio-frame.active { display: block; }
   }, 1000);
 
   document.getElementById("motionPill").addEventListener("click", ensureMotionPermission);
-  document.getElementById("smombieResumeBtn").addEventListener("click", () => {
-    if (Date.now() - smombieLockAt < 1800) return;
-    smombieLocked = false;
-    stepTimes = [];
-    openTab(cur);
-  });
   document.querySelectorAll("[data-open]").forEach(btn => {
     btn.addEventListener("click", () => { ensureMotionPermission(); openTab(btn.dataset.open); });
   });
