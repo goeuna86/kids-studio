@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>시하의 게임 세상</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="시하의 게임 세상">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>시하의 게임 세상</title>
 <style>
 :root {
   --ground: #F6F7F9;
@@ -57,10 +57,26 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 6px 8px;
   border-bottom: 1px solid var(--fill);
   flex-shrink: 0;
   z-index: 12;
+}
+.topbar-pills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+.topbar-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 .timer-pill {
   display: inline-flex;
@@ -85,13 +101,20 @@ html, body {
   background: var(--fill);
   color: var(--text);
   border-radius: 999px;
-  padding: 7px 12px;
+  padding: 8px 12px;
   font: inherit;
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
-  min-height: 34px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
+  transition: transform 120ms ease-out;
 }
+.parent-btn:active { transform: scale(.97); }
 .stage {
   position: relative;
   flex: 1;
@@ -273,6 +296,50 @@ iframe.studio-frame.active { display: block; }
 }
 .modal h2 { font-family: Jua, Pretendard, sans-serif; font-size: 20px; margin: 0 0 6px; }
 .modal p { font-size: 13px; color: var(--quiet); margin: 0 0 14px; line-height: 1.45; }
+.modal.guide-modal { max-width: 560px; padding: 20px 18px; }
+.guide-modal h2 { font-size: 22px; margin-bottom: 4px; }
+.guide-modal .guide-lead { margin-bottom: 10px; }
+.guide-sec-title {
+  font-family: Jua, Pretendard, sans-serif;
+  font-size: 17px;
+  margin: 16px 0 8px;
+  color: var(--text);
+}
+.guide-rules { display: grid; gap: 8px; }
+.guide-rule {
+  background: var(--fill);
+  border-radius: 14px;
+  padding: 11px 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.guide-rule strong { display: block; font-size: 14px; margin-bottom: 2px; }
+.guide-rule .guide-sub { display: block; color: var(--quiet); font-size: 12.5px; margin-top: 4px; }
+.guide-rule ul { margin: 4px 0 0; padding-left: 18px; color: var(--quiet); font-size: 12.5px; }
+.guide-rule li { margin: 2px 0; }
+.guide-rule li b { color: var(--text); }
+.guide-group { margin: 0 0 10px; }
+.guide-group-name { font-size: 13px; font-weight: 800; margin: 10px 0 6px; color: var(--text); }
+.guide-games { display: grid; grid-template-columns: 1fr; gap: 6px; }
+@media (min-width: 560px) { .guide-games { grid-template-columns: 1fr 1fr; } }
+.guide-game {
+  background: var(--fill);
+  border-radius: 12px;
+  padding: 9px 11px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text);
+  min-width: 0;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.guide-game b { display: block; font-size: 13px; margin-bottom: 1px; }
+.guide-game span { color: var(--quiet); }
+.guide-modal .btn-row { margin-top: 16px; }
+.guide-modal .btn { min-width: 96px; }
 .pin-input {
   width: 100%;
   font: inherit;
@@ -302,6 +369,18 @@ iframe.studio-frame.active { display: block; }
   cursor: pointer;
 }
 .opt-btn.on { border-color: var(--accent); background: rgb(59 130 246 / .14); color: var(--accent); }
+.sens-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  line-height: 1.25;
+  padding: 8px 4px;
+  min-height: 44px;
+}
+.sens-btn .sens-sub { font-size: 11px; font-weight: 600; opacity: .85; word-break: keep-all; }
+.sens-note { font-size: 12px; color: var(--quiet); margin: -2px 0 12px; line-height: 1.45; }
 .toggle-row {
   display: flex;
   align-items: center;
@@ -377,12 +456,15 @@ iframe.studio-frame.active { display: block; }
 <body>
 <div class="shell">
   <header class="topbar">
-    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap">
+    <div class="topbar-pills">
       <div class="timer-pill" id="timerPill">⏱️ 오늘 놀이 시간 15:00</div>
       <div class="timer-pill" id="studyPill">📚 학습 00:00 / 05:00</div>
-      <button class="parent-btn" id="motionPill" type="button" style="display:none">🚶‍♀️ 스몸비 방지 켜기</button>
     </div>
-    <button class="parent-btn" id="openParentBtn" type="button">🔒 부모님 설정</button>
+    <div class="topbar-btns">
+      <button class="parent-btn" id="motionPill" type="button" style="display:none">🚶‍♀️ 스몸비 방지 켜기</button>
+      <button class="parent-btn" id="openGuideBtn" type="button" aria-haspopup="dialog" aria-controls="guideModal">📖 게임 사용법</button>
+      <button class="parent-btn" id="openParentBtn" type="button" aria-haspopup="dialog" aria-controls="parentModal">🔒 부모님 설정</button>
+    </div>
   </header>
 
   <div class="stage">
@@ -589,7 +671,7 @@ iframe.studio-frame.active { display: block; }
       <div class="lock-card">
         <div class="lock-em">📚</div>
         <h2 class="lock-title">공부 게임 5분 먼저!</h2>
-        <p class="lock-desc" id="studyGateDesc">한번 켰을 때 독서·과학·한자·영어·스도쿠·초성·끝말 중 하나를 5분 이상 하면 놀이 게임이 열려요.</p>
+        <p class="lock-desc" id="studyGateDesc">독서·과학·한자·영어·스도쿠·초성·끝말 중 하나를 5분 이상 하면 보드·놀이 게임이 열려요. 앱을 껐다 켜거나 나갔다 돌아오면 다시 공부 5분부터 시작해요.</p>
         <div id="studyGateLeft" style="font-family:Jua,Pretendard,sans-serif; font-size:26px; color:var(--accent); margin-bottom:16px">남은 학습 05:00</div>
         <div class="btn-row">
           <button class="btn primary" id="studyGateHomeBtn" type="button">📚 공부 게임 고르기</button>
@@ -702,11 +784,12 @@ iframe.studio-frame.active { display: block; }
       <span>🚶‍♀️ 스몸비 방지 (걸으면 잠금+알람)</span>
       <input id="smombieChk" type="checkbox">
     </label>
-    <div class="opt-grid" id="sensOpts" style="margin-bottom:10px">
-      <button class="opt-btn" data-sens="low" type="button">둔감</button>
-      <button class="opt-btn" data-sens="normal" type="button">보통</button>
-      <button class="opt-btn" data-sens="high" type="button">민감</button>
+    <div class="opt-grid" id="sensOpts" style="margin-bottom:6px">
+      <button class="opt-btn sens-btn" data-sens="low" type="button"><span>둔감</span><span class="sens-sub">강한 걷기만 · 22걸음</span></button>
+      <button class="opt-btn sens-btn" data-sens="normal" type="button"><span>보통</span><span class="sens-sub">차 안 진동 무시 · 15걸음</span></button>
+      <button class="opt-btn sens-btn" data-sens="high" type="button"><span>민감</span><span class="sens-sub">가벼운 걷기 · 10걸음</span></button>
     </div>
+    <p class="sens-note" id="sensNote">보통은 차 안 진동·흔들림을 무시하고, 규칙적으로 15걸음 이상 걸을 때만 잠겨요.</p>
     <div style="border-top:1px solid var(--fill); padding-top:10px; margin-bottom:12px">
       <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px">
         <strong style="font-size:13px" id="smombieLogTitle">📋 스몸비 일지 (오늘 0회)</strong>
@@ -733,6 +816,86 @@ iframe.studio-frame.active { display: block; }
     </div>
     <div class="btn-row">
       <button class="btn primary" id="cfgCloseBtn" type="button" style="width:100%">완료</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-back" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+  <div class="modal guide-modal" id="guideSheet">
+    <h2 id="guideTitle">📖 게임 사용법</h2>
+    <p class="guide-lead">시하의 게임 세상, 이렇게 즐겨요! 규칙만 알면 24가지 게임을 척척 할 수 있어요.</p>
+
+    <div class="guide-sec-title">1. 이용 규칙 한눈에 보기</div>
+    <div class="guide-rules">
+      <div class="guide-rule">
+        <strong>📚 공부 5분 → 🎮 놀이 15분 반복</strong>
+        앱을 켤 때마다(껐다 켜거나 나갔다 돌아오면 리셋!) 공부·두뇌 게임을 5분 먼저 해야 보드·놀이 게임이 열려요. 놀이 15분을 다 쓰면 다시 공부 5분을 해서 15분을 충전할 수 있어요.
+      </div>
+      <div class="guide-rule">
+        <strong>🧩 게임은 3개 그룹이에요</strong>
+        <ul>
+          <li><b>📚 공부·독서·두뇌</b> — 시간 제한 없음 · 공부 5분 적립</li>
+          <li><b>🎲 가족 보드·파티</b> — 공부 5분 후 이용 (놀이 시간 적용)</li>
+          <li><b>🎮 놀이·리듬·창작</b> — 15분 타이머 적용</li>
+        </ul>
+      </div>
+      <div class="guide-rule">
+        <strong>🚶 스몸비 방지</strong>
+        걸으면서 게임하면 5분 동안 자동 잠금 + 알림음이 울려요. 멈춰 서서 5분 기다리거나 부모님 설정에서 해제할 수 있어요. 차 안 진동·흔들림에는 걸리지 않고, 규칙적으로 15걸음 이상 걸을 때만 잠겨요.
+      </div>
+      <div class="guide-rule">
+        <strong>⚙️ 부모님 설정</strong>
+        기본 PIN <b>1234</b>로 놀이 시간·공부 시간·스몸비 민감도·스몸비 일지 확인, PIN 변경, <b>이번 판 공부 통과</b>·<b>+10분 추가</b>·<b>정지 초기화</b>를 할 수 있어요.
+        <span class="guide-sub">※ 이번 판 공부 통과는 지금 켜 둔 동안에만 유지되고, 껐다 켜거나 나갔다 돌아오면 다시 공부 5분부터 시작해요.</span>
+      </div>
+    </div>
+
+    <div class="guide-sec-title">2. 게임별 한 줄 놀이법 (총 24종)</div>
+
+    <div class="guide-group">
+      <div class="guide-group-name">📚 공부·독서·두뇌 (8종 · 시간 제한 없음)</div>
+      <div class="guide-games">
+        <div class="guide-game"><b>📚 초등 독서 퀘스트</b><span>초2~4 필독서 48권을 읽고 추론·비판 독해·어휘 퀴즈를 풀며 종이책 도장 모아요.</span></div>
+        <div class="guide-game"><b>🔬 과학·사회 구조독해</b><span>과학 10편·사회 10편의 문단 뼈대를 잡고, 낱말 사전 탐정단으로 어휘를 익혀요.</span></div>
+        <div class="guide-game"><b>🀄 한자 6급 마스터</b><span>어문회 300자를 짝맞추기·직접 쓰기·사자성어·모의시험으로 익혀요.</span></div>
+        <div class="guide-game"><b>🔤 영어단어 아케이드</b><span>떨어지는 알파벳을 막아 110단어를 맞히고, 가운데 스펠링을 채워 콤보 배틀!</span></div>
+        <div class="guide-game"><b>🔢 스도쿠·네모로직</b><span>4×4~9×9 스도쿠 36판과 숨은 그림 네모로직 32판을 숫자 규칙으로 채워요.</span></div>
+        <div class="guide-game"><b>🧪 물 옮기기·상자 밀기</b><span>색깔 물 정렬 36판과 소코반 상자 밀기 30판으로 두뇌를 풀어요.</span></div>
+        <div class="guide-game"><b>🔤 초성 퀴즈</b><span>두 글자 초성(ㄱㅇ → 가위·거울·과일)을 보고 10문제를 맞혀요. 힌트·콤보 있음!</span></div>
+        <div class="guide-game"><b>🔗 끝말잇기</b><span>AI·가족과 끝 글자로 시작하는 단어를 이어요. 힌트·두음법칙·한방 금지 규칙!</span></div>
+      </div>
+    </div>
+
+    <div class="guide-group">
+      <div class="guide-group-name">👨‍👩‍👧 가족 보드·파티 (7종 · 공부 5분 후 이용)</div>
+      <div class="guide-games">
+        <div class="guide-game"><b>🎲 패밀리 부루마블</b><span>최대 4인! 주사위를 굴려 도시를 사고 호텔을 지어 통행료를 받아요.</span></div>
+        <div class="guide-game"><b>♟️ 전략 보드게임 3종</b><span>오목·도트&amp;박스·리버시를 2인 가족 대전 또는 고수 AI와 둬요.</span></div>
+        <div class="guide-game"><b>🔔 패밀리 할리갈리</b><span>카드 5개가 같아지면 제일 먼저 종을 치세요! 2~4인 동시 터치.</span></div>
+        <div class="guide-game"><b>🕵️ 다빈치 코드</b><span>오름차순 규칙을 힌트 삼아 상대가 숨긴 숫자 타일을 추리해요.</span></div>
+        <div class="guide-game"><b>🃏 패밀리 원카드·우노</b><span>같은 색·숫자 카드를 내고 +2/+4 누적 공격과 원카드 외치기로 승부!</span></div>
+        <div class="guide-game"><b>🎤 가족 초성·스피드 퀴즈</b><span>초성 229문제와 60초 몸으로 말해요 220단어로 팀 대결해요.</span></div>
+        <div class="guide-game"><b>🀄 미니 루미큐브</b><span>판 위 타일을 재배열해 같은 색·연속 숫자 조합을 만들어 내려놓아요.</span></div>
+      </div>
+    </div>
+
+    <div class="guide-group">
+      <div class="guide-group-name">🎮 놀이·리듬·창작 (9종 · 15분 타이머 적용)</div>
+      <div class="guide-games">
+        <div class="guide-game"><b>🍰 베이커리 타이쿤</b><span>시간 안에 색을 배합하고 레시피대로 손님에게 서빙해 가게를 키워요.</span></div>
+        <div class="guide-game"><b>🎶 K-POP 리듬게임</b><span>12곡을 쉬움·보통·어려움·전문가 난이도로, 떨어지는 노트를 박자에 맞춰 눌러요.</span></div>
+        <div class="guide-game"><b>🔍 진짜 숨은그림찾기</b><span>마법 도서관·우주·바닷속 등 6개 세계에서 숨은 보물 72개를 찾아요.</span></div>
+        <div class="guide-game"><b>🧱 네온 블록 퍼즐</b><span>테트리스(고수·방해블록)와 1010 퍼즐로 블록을 쌓고 지워요.</span></div>
+        <div class="guide-game"><b>🗺️ 미로·짝찾기 챌린지</b><span>열쇠·보석을 모아 15스테이지 미로를 탈출하고 짝도 찾아요.</span></div>
+        <div class="guide-game"><b>🎵 뮤직 그림판</b><span>그림을 그리면 그리는 대로 음이 울리고 내 그림이 노래로 연주돼요.</span></div>
+        <div class="guide-game"><b>🐱 펫 하우스</b><span>방을 꾸미고 간식 잡기 놀이를 하며 동물 친구를 돌봐요.</span></div>
+        <div class="guide-game"><b>✨ 마법 대칭 그림판</b><span>한 번만 그어도 눈꽃·만다라처럼 반짝이는 대칭 그림이 돼요.</span></div>
+        <div class="guide-game"><b>🎨 숫자 색칠하기</b><span>쉬움~도전 12종! 번호에 맞는 색을 찾아 칸을 누르면 근사한 그림이 완성돼요.</span></div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn primary" id="guideCloseBtn" type="button">닫기</button>
     </div>
   </div>
 </div>
@@ -803,11 +966,14 @@ iframe.studio-frame.active { display: block; }
   let cur = sessionStorage.getItem("ks:tab") || "hub";
   let smombieUntil = Number(localStorage.getItem(SMOMBIE_UNTIL_KEY) || "0");
   let smombieLocked = smombieUntil > Date.now();
-  let studySec = Number(sessionStorage.getItem(STUDY_SEC_KEY) || "0");
+  // 앱을 켤 때마다·나갔다 돌아올 때마다 공부 5분은 항상 0부터 다시 시작한다.
+  let studySec = 0;
+  try { sessionStorage.removeItem(STUDY_SEC_KEY); } catch (e) {}
   let lastLogAt = 0;
   let lastMotionAt = Date.now();
   let motionActive = false;
   let stepTimes = [];
+  let stepGaps = [];
   let lastPeakAt = 0;
   let gravBase = 9.81;
 
@@ -853,6 +1019,24 @@ iframe.studio-frame.active { display: block; }
     }
     openTab(cur);
   }
+  function resetWalkTracking() {
+    stepTimes = [];
+    stepGaps = [];
+    lastPeakAt = 0;
+  }
+  // 민감도별 스몸비 감지 기준
+  // - 가속도 변화량(mag)이 기준 이상이고
+  // - 걸음 간격이 400~780ms(실제 보행 박자) 범위이며
+  // - 앞선 간격들의 평균에서 크게 벗어나지 않는 규칙적인 보행이
+  // - 창(windowMs) 안에 연속 needSteps번 이어질 때만 잠근다.
+  // 차 안 요철·진동처럼 빠르거나 느리거나 불규칙한 흔들림은 걸음으로 세지 않는다.
+  const SMO_STEP_MIN_GAP = 400;
+  const SMO_STEP_MAX_GAP = 780;
+  const SMO_SENS = {
+    low:    { thresh: 3.8, needSteps: 22, windowMs: 17600 }, // 강한 걷기만 · 22걸음
+    normal: { thresh: 2.8, needSteps: 15, windowMs: 12000 }, // 차 안 진동 무시 · 15걸음
+    high:   { thresh: 2.1, needSteps: 10, windowMs: 8000 }   // 가벼운 걷기 · 10걸음
+  };
   let gravInit = false;
   function handleMotion(e) {
     if (!cfg.smombieOn || cur === "hub" || smombieLocked) return;
@@ -869,24 +1053,38 @@ iframe.studio-frame.active { display: block; }
     } else {
       return;
     }
-    // 실제 걷기 리듬만 감지 (손 터치·자세 바꿈 무시):
-    // 보통: 3.0 m/s^2 이상 걸음 피크가 320~950ms 간격으로 6초 내 7번 이상 연속될 때만
-    const thresh = cfg.smombieSens === "high" ? 2.2 : (cfg.smombieSens === "low" ? 4.0 : 3.0);
-    const needSteps = cfg.smombieSens === "high" ? 5 : (cfg.smombieSens === "low" ? 9 : 7);
+    const sens = SMO_SENS[cfg.smombieSens] || SMO_SENS.normal;
     const now = Date.now();
-    if (mag > thresh) {
-      lastMotionAt = now;
-      const dt = now - lastPeakAt;
-      if (dt >= 320) {
-        if (dt > 1100) stepTimes = [];
+    if (mag <= sens.thresh) return;
+    lastMotionAt = now;
+    const dt = now - lastPeakAt;
+    if (dt < SMO_STEP_MIN_GAP) return; // 너무 빠른 흔들림(차 안 진동 등)은 걸음이 아님
+    if (dt > SMO_STEP_MAX_GAP) {
+      // 너무 느린 피크는 새 걸음의 시작으로만 취급한다.
+      stepTimes = [now];
+      stepGaps = [];
+      lastPeakAt = now;
+      return;
+    }
+    // 규칙적인 보행 리듬 검사: 앞선 간격 평균에서 너무 벗어나면 불규칙으로 보고 리셋
+    if (stepGaps.length > 0) {
+      const avg = stepGaps.reduce((a, b) => a + b, 0) / stepGaps.length;
+      const tol = Math.max(60, avg * 0.15);
+      if (Math.abs(dt - avg) > tol) {
+        stepTimes = [now];
+        stepGaps = [];
         lastPeakAt = now;
-        stepTimes.push(now);
-        stepTimes = stepTimes.filter(t => now - t <= 6500);
-        if (stepTimes.length >= needSteps) {
-          stepTimes = [];
-          triggerSmombie(false);
-        }
+        return;
       }
+    }
+    lastPeakAt = now;
+    if (stepTimes.length > 0) stepGaps.push(dt);
+    stepTimes.push(now);
+    stepTimes = stepTimes.filter(t => now - t <= sens.windowMs);
+    while (stepGaps.length > Math.max(0, stepTimes.length - 1)) stepGaps.shift();
+    if (stepTimes.length >= sens.needSteps) {
+      resetWalkTracking();
+      triggerSmombie(false);
     }
   }
   function updateMotionPill() {
@@ -958,7 +1156,7 @@ iframe.studio-frame.active { display: block; }
 
   function resetStudyProgress() {
     studySec = 0;
-    sessionStorage.setItem(STUDY_SEC_KEY, "0");
+    try { sessionStorage.removeItem(STUDY_SEC_KEY); } catch (e) {}
   }
 
   // 놀이 시간을 다 쓴 상태에서 학습 목표를 채우면 놀이 시간(dailyMin)을 자동으로 다시 채워 준다.
@@ -1035,9 +1233,10 @@ iframe.studio-frame.active { display: block; }
     if (gated) {
       const left = Math.max(0, cfg.studyGateMin * 60 - studySec);
       const rechargeGate = isCycleMode() && remainingSec() <= 0;
+      const gateResetNote = " 앱을 껐다 켜거나 나갔다 돌아오면 다시 공부 " + cfg.studyGateMin + "분부터 시작해요.";
       document.getElementById("studyGateDesc").textContent = rechargeGate
-        ? ("놀이 시간 " + cfg.dailyMin + "분을 다 썼어요! 공부·두뇌 게임을 " + cfg.studyGateMin + "분 더 하면 놀이 시간 " + cfg.dailyMin + "분이 다시 열려요.")
-        : ("한번 켰을 때 독서·과학·한자·영어·스도쿠·초성·끝말 중 하나를 " + cfg.studyGateMin + "분 이상 하면 보드·놀이 게임이 열려요.");
+        ? ("놀이 시간 " + cfg.dailyMin + "분을 다 썼어요! 공부·두뇌 게임을 " + cfg.studyGateMin + "분 더 하면 놀이 시간 " + cfg.dailyMin + "분이 다시 열려요." + gateResetNote)
+        : ("독서·과학·한자·영어·스도쿠·초성·끝말 중 하나를 " + cfg.studyGateMin + "분 이상 하면 보드·놀이 게임이 열려요." + gateResetNote);
       document.getElementById("studyGateLeft").textContent = "남은 학습 " + fmtSec(left);
     }
     updateMotionPill();
@@ -1092,7 +1291,7 @@ iframe.studio-frame.active { display: block; }
         smombieLocked = false;
         smombieUntil = 0;
         localStorage.removeItem(SMOMBIE_UNTIL_KEY);
-        stepTimes = [];
+        resetWalkTracking();
         openTab(cur);
         return;
       }
@@ -1100,7 +1299,6 @@ iframe.studio-frame.active { display: block; }
     if (document.visibilityState === "visible" && !smombieLocked) {
       if (STUDY_KEYS.has(cur)) {
         studySec += 1;
-        sessionStorage.setItem(STUDY_SEC_KEY, String(studySec));
         if (maybeRechargePlayTime()) {
           showToast("🎉 공부 " + cfg.studyGateMin + "분 완료! 놀이 시간 " + cfg.dailyMin + "분이 다시 열렸어요.");
         }
@@ -1117,6 +1315,42 @@ iframe.studio-frame.active { display: block; }
     }
     renderTimerUI();
   }, 1000);
+
+  // 앱을 닫거나 다른 앱·홈 화면으로 나가면(백그라운드 포함) 학습 진행을 무조건 0으로 되돌린다.
+  // 다시 돌아오면 홈에서 시작하고, 보드·놀이 게임은 다시 공부 5분 게이트가 적용된다.
+  // (스몸비 잠금 중이면 잠금 화면은 그대로 유지한다.)
+  function clearExpiredSmombie() {
+    if (smombieLocked && smombieUntil <= Date.now()) {
+      smombieLocked = false;
+      smombieUntil = 0;
+      localStorage.removeItem(SMOMBIE_UNTIL_KEY);
+      resetWalkTracking();
+    }
+  }
+  function resetStudyOnLeave() {
+    resetStudyProgress();
+    if (smombieLocked) return;
+    cur = "hub";
+    openTab("hub");
+  }
+  function resetStudyOnReturn() {
+    resetStudyProgress();
+    clearExpiredSmombie();
+    if (!smombieLocked) cur = "hub";
+    openTab(cur);
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") {
+      resetStudyOnLeave();
+    } else if (document.visibilityState === "visible") {
+      resetStudyOnReturn();
+    }
+  });
+  window.addEventListener("pagehide", resetStudyOnLeave);
+  window.addEventListener("pageshow", (e) => {
+    // 최초 로드가 아닌 뒤로가기 캐시(bfcache) 복원 등에서도 다시 공부 5분 게이트를 건다.
+    if (e.persisted) resetStudyOnReturn();
+  });
 
   document.getElementById("studyGateHomeBtn").addEventListener("click", () => openTab("hub"));
   document.getElementById("studyGateParentBtn").addEventListener("click", openParentModal);
@@ -1180,7 +1414,7 @@ iframe.studio-frame.active { display: block; }
         smombieLocked = false;
         smombieUntil = 0;
         localStorage.removeItem(SMOMBIE_UNTIL_KEY);
-        stepTimes = [];
+        resetWalkTracking();
       }
       pinStep.style.display = "none";
       cfgStep.style.display = "block";
@@ -1214,11 +1448,10 @@ iframe.studio-frame.active { display: block; }
   });
   document.getElementById("passStudyBtn").addEventListener("click", () => {
     studySec = Math.max(studySec, cfg.studyGateMin * 60);
-    sessionStorage.setItem(STUDY_SEC_KEY, String(studySec));
     if (maybeRechargePlayTime()) {
-      cfgMsg.textContent = "이번 학습 " + cfg.studyGateMin + "분 통과! 놀이 시간 " + cfg.dailyMin + "분을 다시 열었어요!";
+      cfgMsg.textContent = "이번 학습 " + cfg.studyGateMin + "분 통과! 놀이 시간 " + cfg.dailyMin + "분을 다시 열었어요! (앱을 나갔다 오면 다시 공부부터 시작해요)";
     } else {
-      cfgMsg.textContent = "이번 판 학습 5분 통과 처리했어요!";
+      cfgMsg.textContent = "이번 판 학습 " + cfg.studyGateMin + "분 통과! 앱을 나갔다 오면 다시 공부부터 시작해요.";
     }
     openTab(cur);
   });
@@ -1264,7 +1497,7 @@ iframe.studio-frame.active { display: block; }
     smombieLocked = false;
     smombieUntil = 0;
     localStorage.removeItem(SMOMBIE_UNTIL_KEY);
-    stepTimes = [];
+    resetWalkTracking();
     cfgMsg.textContent = "스몸비 정지 시간을 초기화했어요!";
     openTab(cur);
   });
@@ -1282,6 +1515,39 @@ iframe.studio-frame.active { display: block; }
   document.getElementById("cfgCloseBtn").addEventListener("click", () => {
     modal.classList.remove("show");
     openTab(cur);
+  });
+
+  // 📖 게임 사용법 모달
+  const guideModal = document.getElementById("guideModal");
+  const guideSheet = document.getElementById("guideSheet");
+  function openGuideModal() {
+    guideModal.classList.add("show");
+    if (guideSheet) guideSheet.scrollTop = 0;
+    setTimeout(() => {
+      const b = document.getElementById("guideCloseBtn");
+      if (b) b.focus({ preventScroll: true });
+      if (guideSheet) guideSheet.scrollTop = 0;
+    }, 50);
+  }
+  function closeGuideModal() {
+    guideModal.classList.remove("show");
+  }
+  document.getElementById("openGuideBtn").addEventListener("click", openGuideModal);
+  document.getElementById("guideCloseBtn").addEventListener("click", closeGuideModal);
+  guideModal.addEventListener("click", (e) => { if (e.target === guideModal) closeGuideModal(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (guideModal.classList.contains("show")) closeGuideModal();
+    else if (modal.classList.contains("show")) modal.classList.remove("show");
+  });
+
+  // 검증용 읽기 전용 상태 조회 (앱 동작에는 영향 없음)
+  window.__ksState = () => ({
+    studySec: studySec,
+    cur: cur,
+    smombieLocked: smombieLocked,
+    smombieSens: cfg.smombieSens,
+    stepCount: stepTimes.length
   });
 
   openTab(cur);
