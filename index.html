@@ -91,9 +91,11 @@ html, body {
 }
 .timer-pill.low { background: #FEE2E2; color: #B91C1C; }
 .timer-pill.free { background: #D1FAE5; color: #065F46; }
+.timer-pill.rest { background: #E0E7FF; color: #3730A3; }
 @media (prefers-color-scheme: dark) {
   .timer-pill.low { background: #4C1D1D; color: #FCA5A5; }
   .timer-pill.free { background: #143A2C; color: #6EE7B7; }
+  .timer-pill.rest { background: #1E2A5A; color: #A5B4FC; }
 }
 .parent-btn {
   appearance: none;
@@ -259,6 +261,12 @@ iframe.studio-frame.active { display: block; }
 .lock-em { font-size: 48px; margin-bottom: 10px; }
 .lock-title { font-family: Jua, Pretendard, sans-serif; font-size: 22px; margin: 0 0 8px; }
 .lock-desc { font-size: 14px; color: var(--quiet); line-height: 1.5; margin: 0 0 18px; }
+.rest-count { font-family: Jua, Pretendard, sans-serif; font-size: 46px; line-height: 1.1; color: #4F46E5; margin: 2px 0 10px; letter-spacing: 1px; }
+@media (prefers-color-scheme: dark) { .rest-count { color: #A5B4FC; } }
+.rest-note { font-size: 12.5px; margin: -6px 0 16px; }
+#morningScreen { position: fixed; z-index: 25; }
+#morningScreen .rest-count { color: #D97706; }
+@media (prefers-color-scheme: dark) { #morningScreen .rest-count { color: #FBBF24; } }
 .btn-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 .btn {
   appearance: none;
@@ -667,6 +675,20 @@ iframe.studio-frame.active { display: block; }
       </div>
     </div>
 
+    <div class="lock-screen" id="restScreen" style="z-index:7">
+      <div class="lock-card">
+        <div class="lock-em">🧘</div>
+        <h2 class="lock-title" id="restTitle">15분 신나게 놀았어요!</h2>
+        <p class="lock-desc" id="restDesc">이제 15분 동안 눈도 쉬고 스트레칭도 하고 와요.<br>쉬는 동안에는 놀이·보드 게임이 잠겨요.</p>
+        <div id="restCount" class="rest-count">15:00</div>
+        <p class="lock-desc rest-note" id="restNote">휴식이 끝나고 공부 5분을 채우면 놀이 15분이 다시 열려요.</p>
+        <div class="btn-row">
+          <button class="btn soft" id="restStudyBtn" type="button">📚 공부 게임 하기</button>
+          <button class="btn soft" id="restParentBtn" type="button">🔓 부모님 열기</button>
+        </div>
+      </div>
+    </div>
+
     <div class="lock-screen" id="studyGateScreen" style="z-index:8">
       <div class="lock-card">
         <div class="lock-em">📚</div>
@@ -747,6 +769,18 @@ iframe.studio-frame.active { display: block; }
   </nav>
 </div>
 
+<div class="lock-screen" id="morningScreen">
+  <div class="lock-card">
+    <div class="lock-em">🌅</div>
+    <h2 class="lock-title" id="morningTitle">아침 9시부터 열려요!</h2>
+    <p class="lock-desc" id="morningDesc">시하게임은 매일 아침 9시부터 시작해요.<br>조금만 기다렸다가 오늘도 신나게 놀아요!</p>
+    <div id="morningCount" class="rest-count">10:00:00</div>
+    <div class="btn-row">
+      <button class="btn soft" id="morningParentBtn" type="button">🔓 부모님 열기</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-back" id="parentModal">
   <div class="modal" id="pinStep">
     <h2>🔒 부모님 확인</h2>
@@ -760,7 +794,7 @@ iframe.studio-frame.active { display: block; }
   </div>
   <div class="modal" id="cfgStep" style="display:none">
     <h2>⏱️ 놀이 시간 제한 설정</h2>
-    <p>공부·독서·두뇌 퍼즐 7종은 항상 무제한이고, 아래 설정은 놀이·아케이드 게임에 적용돼요.</p>
+    <p>공부·독서·두뇌 퍼즐 7종은 항상 무제한이고, 아래 설정은 놀이·아케이드 게임에 적용돼요. 놀이 시간을 다 쓰면 휴식 잠금이 걸려요.</p>
     <div class="opt-grid" id="minOpts">
       <button class="opt-btn" data-min="15" type="button">15분</button>
       <button class="opt-btn" data-min="20" type="button">20분</button>
@@ -773,12 +807,33 @@ iframe.studio-frame.active { display: block; }
       <span>가족 보드게임(부루마블 등)은 제한 없이 허용</span>
       <input id="boardFreeChk" type="checkbox">
     </label>
+    <p style="margin:6px 0 6px; font-weight:600; color:var(--text)">🧘 놀이를 다 쓴 뒤 휴식 시간</p>
+    <div class="opt-grid" id="restOpts" style="grid-template-columns:repeat(5,1fr); margin-bottom:10px">
+      <button class="opt-btn" data-rest="5" type="button">5분</button>
+      <button class="opt-btn" data-rest="10" type="button">10분</button>
+      <button class="opt-btn" data-rest="15" type="button">15분</button>
+      <button class="opt-btn" data-rest="20" type="button">20분</button>
+      <button class="opt-btn" data-rest="0" type="button">끔</button>
+    </div>
     <p style="margin:6px 0 6px; font-weight:600; color:var(--text)">📚 한번 켰을 때 학습 먼저 시간</p>
     <div class="opt-grid" id="studyOpts" style="grid-template-columns:repeat(4,1fr); margin-bottom:10px">
       <button class="opt-btn" data-study="5" type="button">5분</button>
       <button class="opt-btn" data-study="3" type="button">3분</button>
       <button class="opt-btn" data-study="10" type="button">10분</button>
       <button class="opt-btn" data-study="0" type="button">끔</button>
+    </div>
+    <p style="margin:6px 0 6px; font-weight:600; color:var(--text)">🌅 아침 이용 가능 시각 (기본 09:00~)</p>
+    <div class="opt-grid" id="hourOpts" style="grid-template-columns:repeat(4,1fr); margin-bottom:6px">
+      <button class="opt-btn" data-hour="6" type="button">6시</button>
+      <button class="opt-btn" data-hour="7" type="button">7시</button>
+      <button class="opt-btn" data-hour="8" type="button">8시</button>
+      <button class="opt-btn" data-hour="9" type="button">9시</button>
+      <button class="opt-btn" data-hour="10" type="button">10시</button>
+      <button class="opt-btn" data-hour="11" type="button">11시</button>
+      <button class="opt-btn" data-hour="0" type="button">끔</button>
+    </div>
+    <div class="btn-row" style="margin-bottom:10px">
+      <button class="btn soft" id="morningPassBtn" type="button">🌅 오늘 하루 예외로 열기</button>
     </div>
     <label class="toggle-row">
       <span>🚶‍♀️ 스몸비 방지 (걸으면 잠금+알람)</span>
@@ -803,6 +858,7 @@ iframe.studio-frame.active { display: block; }
     <div class="btn-row" style="margin-bottom:14px">
       <button class="btn soft" id="add10Btn" type="button">+10분 추가</button>
       <button class="btn soft" id="passStudyBtn" type="button">이번 학습 통과</button>
+      <button class="btn soft" id="endRestBtn" type="button">🧘 휴식 바로 풀기</button>
       <button class="btn soft" id="resetTodayBtn" type="button">오늘 시간 초기화</button>
       <button class="btn soft" id="resetSmombieBtn" type="button">스몸비 정지 초기화</button>
     </div>
@@ -828,16 +884,20 @@ iframe.studio-frame.active { display: block; }
     <div class="guide-sec-title">1. 이용 규칙 한눈에 보기</div>
     <div class="guide-rules">
       <div class="guide-rule">
-        <strong>📚 공부 5분 → 🎮 놀이 15분 반복</strong>
-        앱을 켤 때마다(껐다 켜거나 나갔다 돌아오면 리셋!) 공부·두뇌 게임을 5분 먼저 해야 보드·놀이 게임이 열려요. 놀이 15분을 다 쓰면 다시 공부 5분을 해서 15분을 충전할 수 있어요.
+        <strong>📚 공부 5분 → 🎮 놀이 15분 → 🧘 휴식 15분(+ 공부 5분) → 다시 놀이 15분</strong>
+        앱을 켤 때마다(껐다 켜거나 나갔다 돌아오면 리셋!) 공부·두뇌 게임을 5분 먼저 해야 보드·놀이 게임이 열려요. 놀이 15분을 다 쓰면 <b>15분 휴식 잠금</b>이 걸려요(앱을 껐다 켜도 남은 시간이 그대로 줄어들어요!). 휴식이 끝나고 공부 5분을 채우면 놀이 15분이 다시 열려요. 휴식 중에는 공부 게임을 하거나 눈을 쉬면 돼요.
       </div>
       <div class="guide-rule">
         <strong>🧩 게임은 3개 그룹이에요</strong>
         <ul>
-          <li><b>📚 공부·독서·두뇌</b> — 시간 제한 없음 · 공부 5분 적립</li>
+          <li><b>📚 공부·독서·두뇌</b> — 시간 제한 없음 · 공부 5분 적립 (휴식 중에도 가능)</li>
           <li><b>🎲 가족 보드·파티</b> — 공부 5분 후 이용 (놀이 시간 적용)</li>
-          <li><b>🎮 놀이·리듬·창작</b> — 15분 타이머 적용</li>
+          <li><b>🎮 놀이·리듬·창작</b> — 15분 타이머 적용 · 다 쓰면 15분 휴식</li>
         </ul>
+      </div>
+      <div class="guide-rule">
+        <strong>🌅 이용 가능 시간: 매일 오전 9시 이후 (09:00~)</strong>
+        9시 전(00:00~08:59)에는 앱 전체가 잠겨요. 남은 시간이 카운트다운으로 보이고 9시가 되면 자동으로 열려요. 부모님 설정(PIN 1234)에서 시작 시각을 바꾸거나 <b>오늘 하루만 예외로 열기</b>를 할 수 있어요.
       </div>
       <div class="guide-rule">
         <strong>🚶 스몸비 방지</strong>
@@ -845,7 +905,7 @@ iframe.studio-frame.active { display: block; }
       </div>
       <div class="guide-rule">
         <strong>⚙️ 부모님 설정</strong>
-        기본 PIN <b>1234</b>로 놀이 시간·공부 시간·스몸비 민감도·스몸비 일지 확인, PIN 변경, <b>이번 판 공부 통과</b>·<b>+10분 추가</b>·<b>정지 초기화</b>를 할 수 있어요.
+        기본 PIN <b>1234</b>로 놀이 시간·휴식 시간·공부 시간·스몸비 민감도·스몸비 일지 확인, PIN 변경, <b>이번 판 공부 통과</b>·<b>+10분 추가</b>·<b>휴식 바로 풀기</b>·<b>오늘 시간 초기화</b>·<b>정지 초기화</b>를 할 수 있어요.
         <span class="guide-sub">※ 이번 판 공부 통과는 지금 켜 둔 동안에만 유지되고, 껐다 켜거나 나갔다 돌아오면 다시 공부 5분부터 시작해요.</span>
       </div>
     </div>
@@ -916,6 +976,8 @@ iframe.studio-frame.active { display: block; }
 
   const CFG_KEY = "ks:limit:cfg";
   const USE_KEY = "ks:limit:usage";
+  const REST_KEY = "ks:limit:restUntil";
+  const MORNING_PASS_KEY = "ks:limit:morningPass";
   const LOG_KEY = "ks:smombie:log";
   const SMOMBIE_UNTIL_KEY = "ks:smombie:until";
   const STUDY_SEC_KEY = "ks:study:sec";
@@ -943,10 +1005,12 @@ iframe.studio-frame.active { display: block; }
         boardFree: !!c.boardFree,
         smombieOn: c.smombieOn !== false,
         smombieSens: ["low","normal","high"].includes(c.smombieSens) ? c.smombieSens : "normal",
-        studyGateMin: typeof c.studyGateMin === "number" ? c.studyGateMin : 5
+        studyGateMin: typeof c.studyGateMin === "number" ? c.studyGateMin : 5,
+        restMin: typeof c.restMin === "number" ? c.restMin : 15,
+        morningHour: typeof c.morningHour === "number" ? c.morningHour : 9
       };
     } catch (e) {
-      return { pin: "1234", dailyMin: 15, boardFree: false, smombieOn: true, smombieSens: "normal", studyGateMin: 5 };
+      return { pin: "1234", dailyMin: 15, boardFree: false, smombieOn: true, smombieSens: "normal", studyGateMin: 5, restMin: 15, morningHour: 9 };
     }
   }
   function saveCfg(c) { localStorage.setItem(CFG_KEY, JSON.stringify(c)); }
@@ -966,6 +1030,20 @@ iframe.studio-frame.active { display: block; }
   let cur = sessionStorage.getItem("ks:tab") || "hub";
   let smombieUntil = Number(localStorage.getItem(SMOMBIE_UNTIL_KEY) || "0");
   let smombieLocked = smombieUntil > Date.now();
+  // 15분 휴식 종료 시각(ms). 앱을 껐다 켜도 남은 휴식 시간을 우회하지 못하도록 localStorage에 둔다.
+  let restUntil = Number(localStorage.getItem(REST_KEY) || "0");
+  // 아침 이용 시간(기본 09:00~). 오늘 하루 예외로 연 날짜를 저장하는 pass.
+  let morningPass = localStorage.getItem(MORNING_PASS_KEY) || "";
+  // 앱을 껐다 켜는 동안 휴식이 끝났으면: 휴식만 해제한다. 학습 먼저 규칙상 공부 5분은 새로 시작한다.
+  // (학습 먼저가 꺼져 있으면 휴식만으로 다시 놀 수 있으므로 놀이 시간을 채워 준다.)
+  if (restUntil && restUntil <= Date.now()) {
+    restUntil = 0;
+    try { localStorage.removeItem(REST_KEY); } catch (e) {}
+    if (cfg.studyGateMin <= 0 && cfg.dailyMin > 0 && remainingSec() <= 0 && usage.date === todayStr()) {
+      usage.bonusMin += cfg.dailyMin;
+      saveUsage(usage);
+    }
+  }
   // 앱을 켤 때마다·나갔다 돌아올 때마다 공부 5분은 항상 0부터 다시 시작한다.
   let studySec = 0;
   try { sessionStorage.removeItem(STUDY_SEC_KEY); } catch (e) {}
@@ -1160,8 +1238,10 @@ iframe.studio-frame.active { display: block; }
   }
 
   // 놀이 시간을 다 쓴 상태에서 학습 목표를 채우면 놀이 시간(dailyMin)을 자동으로 다시 채워 준다.
+  // 단, 15분 휴식 중에는 충전하지 않는다 — 휴식 타이머 완료 + 공부 5분 둘 다 충족해야 충전.
   function maybeRechargePlayTime() {
     if (!isCycleMode()) return false;
+    if (restUntil > Date.now()) return false;
     if (remainingSec() > 0) return false;
     if (studySec < cfg.studyGateMin * 60) return false;
     usage.bonusMin += cfg.dailyMin;
@@ -1169,6 +1249,73 @@ iframe.studio-frame.active { display: block; }
     return true;
   }
 
+  // ---- 15분 휴식 타이머 ----
+  function isResting() { return restUntil > Date.now(); }
+  // ---- 아침 이용 가능 시간 (기본 09:00~) ----
+  function isMorningLocked() {
+    if (!(cfg.morningHour > 0)) return false;
+    const d = new Date();
+    if (d.getHours() >= cfg.morningHour) return false;
+    return morningPass !== todayStr();
+  }
+  function msUntilMorningOpen() {
+    const d = new Date();
+    const open = new Date(d.getFullYear(), d.getMonth(), d.getDate(), cfg.morningHour || 0, 0, 0, 0);
+    if (nowMsOf(d) >= open.getTime()) open.setDate(open.getDate() + 1);
+    return Math.max(0, open.getTime() - d.getTime());
+  }
+  function nowMsOf(d) { return d.getTime(); }
+  function morningSecondsLeft() { return Math.max(0, Math.floor(msUntilMorningOpen() / 1000)); }
+  function fmtHMS(sec) {
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = sec % 60;
+    return h + ":" + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+  }
+  function startRest() {
+    if (!(cfg.restMin > 0) || cfg.dailyMin <= 0) return false;
+    restUntil = Date.now() + cfg.restMin * 60 * 1000;
+    try { localStorage.setItem(REST_KEY, String(restUntil)); } catch (e) {}
+    return true;
+  }
+  // 휴식이 끝났는지 확인하고, 끝났으면 휴식 상태를 지운 뒤 재충전 규칙(휴식 완료 + 공부 5분)을 적용한다.
+  function settleRestIfEnded() {
+    if (!restUntil || restUntil > Date.now()) return null;
+    restUntil = 0;
+    try { localStorage.removeItem(REST_KEY); } catch (e) {}
+    if (cfg.dailyMin <= 0) return "free";
+    if (maybeRechargePlayTime()) return "recharged";
+    if (cfg.studyGateMin <= 0 && remainingSec() <= 0 && usage.date === todayStr()) {
+      usage.bonusMin += cfg.dailyMin;
+      saveUsage(usage);
+      return "recharged";
+    }
+    return "study";
+  }
+  function restEndMessage(kind) {
+    if (kind === "free") return "🧘 휴식 끝! 자유롭게 놀아요.";
+    if (kind === "recharged") {
+      return cfg.studyGateMin > 0
+        ? ("🎉 휴식 끝 + 공부 " + cfg.studyGateMin + "분 완료! 놀이 시간 " + cfg.dailyMin + "분이 다시 열렸어요.")
+        : ("🧘 휴식 끝! 놀이 시간 " + cfg.dailyMin + "분이 다시 열렸어요.");
+    }
+    return "🧘 휴식 끝! 공부 " + cfg.studyGateMin + "분을 채우면 놀이 " + cfg.dailyMin + "분이 다시 열려요.";
+  }
+  function clearRest(givePlay) {
+    const had = restUntil > 0;
+    restUntil = 0;
+    try { localStorage.removeItem(REST_KEY); } catch (e) {}
+    if (!had || !givePlay) return false;
+    if (cfg.dailyMin <= 0) return false;
+    if (remainingSec() <= 0 && usage.date === todayStr()) {
+      usage.bonusMin += cfg.dailyMin;
+      saveUsage(usage);
+      return true;
+    }
+    return false;
+  }
+
+  let lastMorningLocked = false;
   let toastTimer = 0;
   function showToast(msg) {
     const el = document.getElementById("toast");
@@ -1200,12 +1347,18 @@ iframe.studio-frame.active { display: block; }
       }
     }
 
+    const nowMs = Date.now();
+    const resting = restUntil > nowMs;
+    const studyTab = STUDY_KEYS.has(cur);
     if (cfg.dailyMin <= 0) {
       pill.textContent = "⏱️ 놀이 시간 무제한";
       pill.className = "timer-pill free";
     } else if (cur !== "hub" && !isTimedKey(cur)) {
       pill.textContent = "📚 공부·두뇌 게임 무제한";
       pill.className = "timer-pill free";
+    } else if (resting && !studyTab) {
+      pill.textContent = "🧘 휴식 " + fmtSec(Math.max(0, Math.ceil((restUntil - nowMs) / 1000)));
+      pill.className = "timer-pill rest";
     } else {
       const rem = remainingSec();
       if (rem <= 0 && isCycleMode()) {
@@ -1217,8 +1370,8 @@ iframe.studio-frame.active { display: block; }
       }
     }
 
-    const locked = isFinalLocked(cur);
-    const gated = !locked && !smombieLocked && needsStudyGate(cur);
+    const locked = !resting && isFinalLocked(cur);
+    const gated = !locked && !smombieLocked && !resting && needsStudyGate(cur);
     const lockEl = document.getElementById("lockScreen");
     lockEl.classList.toggle("show", locked);
     const smEl = document.getElementById("smombieScreen");
@@ -1239,8 +1392,34 @@ iframe.studio-frame.active { display: block; }
         : ("독서·과학·한자·영어·스도쿠·초성·끝말 중 하나를 " + cfg.studyGateMin + "분 이상 하면 보드·놀이 게임이 열려요." + gateResetNote);
       document.getElementById("studyGateLeft").textContent = "남은 학습 " + fmtSec(left);
     }
+    // 15분 휴식 잠금 화면 (휴식 중에도 공부 탭은 열려 있다)
+    const restEl = document.getElementById("restScreen");
+    const restShown = resting && !studyTab && !smombieLocked;
+    restEl.classList.toggle("show", restShown);
+    if (restShown) {
+      document.getElementById("restCount").textContent = fmtSec(Math.max(0, Math.ceil((restUntil - nowMs) / 1000)));
+      document.getElementById("restTitle").textContent = cfg.restMin + "분 신나게 놀았어요!";
+      document.getElementById("restDesc").innerHTML = "이제 " + cfg.restMin + "분 동안 눈도 쉬고 스트레칭도 하고 와요.<br>쉬는 동안에는 놀이·보드 게임이 잠겨요.";
+      document.getElementById("restNote").textContent = cfg.studyGateMin > 0
+        ? ("휴식이 끝나고 공부 " + cfg.studyGateMin + "분을 채우면 놀이 " + cfg.dailyMin + "분이 다시 열려요.")
+        : ("휴식이 끝나면 놀이 " + cfg.dailyMin + "분이 다시 열려요.");
+    }
+    // 아침 이용 시간 잠금 화면 (매일 오전 9시 이전 — 앱 전체 잠금)
+    const morning = isMorningLocked();
+    const mEl = document.getElementById("morningScreen");
+    mEl.classList.toggle("show", morning);
+    if (morning) {
+      document.getElementById("morningTitle").textContent = "아침 " + cfg.morningHour + "시부터 열려요!";
+      document.getElementById("morningDesc").innerHTML = "시하게임은 매일 아침 " + cfg.morningHour + "시부터 시작해요.<br>조금만 기다렸다가 오늘도 신나게 놀아요!";
+      document.getElementById("morningCount").textContent = fmtHMS(morningSecondsLeft());
+    } else if (lastMorningLocked) {
+      showToast("🌅 아침 " + cfg.morningHour + "시! 이제 시하게임을 할 수 있어요.");
+      lastMorningLocked = false;
+      openTab(cur);
+    }
+    if (morning) lastMorningLocked = true;
     updateMotionPill();
-    if (locked || smombieLocked || gated) {
+    if (locked || smombieLocked || gated || morning || (resting && !studyTab)) {
       if (locked) {
         document.getElementById("lockDesc").textContent =
           "오늘 정해진 놀이 시간(" + (cfg.dailyMin + usage.bonusMin) + "분)을 모두 썼어요. 공부·독서·두뇌 퍼즐은 계속 할 수 있어요!";
@@ -1257,11 +1436,18 @@ iframe.studio-frame.active { display: block; }
 
   function openTab(name) {
     if (!KEYS.includes(name)) name = "hub";
+    const restKind = settleRestIfEnded();
+    if (restKind) showToast(restEndMessage(restKind));
     maybeRechargePlayTime();
     cur = name;
     sessionStorage.setItem("ks:tab", name);
     document.getElementById("hubView").classList.toggle("hidden", name !== "hub");
-    const locked = isFinalLocked(name) || smombieLocked || needsStudyGate(name);
+    const restingNow = isResting();
+    // 휴식 중에는 놀이·보드 탭 잠금(공부 탭은 열려 있고, 홈은 휴식 화면이 덮는다)
+    const restBlocked = restingNow && name !== "hub" && !STUDY_KEYS.has(name);
+    const morningLocked = isMorningLocked();
+    if (morningLocked) lastMorningLocked = true;
+    const locked = morningLocked || restBlocked || isFinalLocked(name) || smombieLocked || needsStudyGate(name);
     KEYS.forEach(k => {
       const f = document.getElementById("frame-" + k);
       const on = (k === name) && !locked;
@@ -1283,6 +1469,7 @@ iframe.studio-frame.active { display: block; }
   setInterval(() => {
     const t = todayStr();
     if (usage.date !== t) usage = { date: t, sec: 0, bonusMin: 0 };
+    if (restUntil && restUntil <= Date.now()) { openTab(cur); return; }
     if (smombieLocked) {
       const left = Math.max(0, Math.ceil((smombieUntil - Date.now()) / 1000));
       const cEl = document.getElementById("smombieCount");
@@ -1296,19 +1483,20 @@ iframe.studio-frame.active { display: block; }
         return;
       }
     }
-    if (document.visibilityState === "visible" && !smombieLocked) {
+    if (document.visibilityState === "visible" && !smombieLocked && !isMorningLocked()) {
       if (STUDY_KEYS.has(cur)) {
         studySec += 1;
         if (maybeRechargePlayTime()) {
           showToast("🎉 공부 " + cfg.studyGateMin + "분 완료! 놀이 시간 " + cfg.dailyMin + "분이 다시 열렸어요.");
         }
-      } else if (isTimedKey(cur) && !needsStudyGate(cur) && remainingSec() > 0) {
+      } else if (isTimedKey(cur) && !isResting() && !needsStudyGate(cur) && remainingSec() > 0) {
         usage.sec += 1;
         saveUsage(usage);
         if (remainingSec() <= 0) {
-          // 사이클 모드: 놀이 시간을 다 쓰면 학습 진행을 0으로 되돌리고 다시 공부 게이트로 보낸다.
+          // 놀이 시간을 다 쓰면: 기존 사이클 규칙대로 학습 진행을 0으로 되돌리고, 15분 휴식 잠금을 건다.
           if (isCycleMode()) resetStudyProgress();
-          openTab(cur);
+          if (!startRest()) openTab(cur);
+          else openTab(cur);
           return;
         }
       }
@@ -1355,6 +1543,9 @@ iframe.studio-frame.active { display: block; }
   document.getElementById("studyGateHomeBtn").addEventListener("click", () => openTab("hub"));
   document.getElementById("studyGateParentBtn").addEventListener("click", openParentModal);
   document.getElementById("smombieParentBtn").addEventListener("click", openParentModal);
+  document.getElementById("restParentBtn").addEventListener("click", openParentModal);
+  document.getElementById("restStudyBtn").addEventListener("click", () => openTab("reading"));
+  document.getElementById("morningParentBtn").addEventListener("click", openParentModal);
 
   document.getElementById("motionPill").addEventListener("click", ensureMotionPermission);
   document.querySelectorAll("[data-open]").forEach(btn => {
@@ -1388,6 +1579,12 @@ iframe.studio-frame.active { display: block; }
     document.getElementById("boardFreeChk").checked = cfg.boardFree;
     document.querySelectorAll("#studyOpts .opt-btn").forEach(b => {
       b.classList.toggle("on", Number(b.dataset.study) === cfg.studyGateMin);
+    });
+    document.querySelectorAll("#restOpts .opt-btn").forEach(b => {
+      b.classList.toggle("on", Number(b.dataset.rest) === cfg.restMin);
+    });
+    document.querySelectorAll("#hourOpts .opt-btn").forEach(b => {
+      b.classList.toggle("on", Number(b.dataset.hour) === cfg.morningHour);
     });
     document.getElementById("smombieChk").checked = cfg.smombieOn;
     document.querySelectorAll("#sensOpts .opt-btn").forEach(b => {
@@ -1446,6 +1643,38 @@ iframe.studio-frame.active { display: block; }
       openTab(cur);
     });
   });
+  document.querySelectorAll("#restOpts .opt-btn").forEach(b => {
+    b.addEventListener("click", () => {
+      cfg.restMin = Number(b.dataset.rest);
+      saveCfg(cfg);
+      syncCfgUI();
+      openTab(cur);
+    });
+  });
+  document.querySelectorAll("#hourOpts .opt-btn").forEach(b => {
+    b.addEventListener("click", () => {
+      cfg.morningHour = Number(b.dataset.hour);
+      saveCfg(cfg);
+      syncCfgUI();
+      openTab(cur);
+    });
+  });
+  document.getElementById("morningPassBtn").addEventListener("click", () => {
+    morningPass = todayStr();
+    try { localStorage.setItem(MORNING_PASS_KEY, morningPass); } catch (e) {}
+    lastMorningLocked = false;
+    cfgMsg.textContent = "오늘 하루는 아침 " + cfg.morningHour + "시 전에도 열 수 있어요!";
+    openTab(cur);
+  });
+  document.getElementById("endRestBtn").addEventListener("click", () => {
+    const had = restUntil > 0;
+    const recharged = clearRest(true);
+    if (cfg.studyGateMin > 0) studySec = Math.max(studySec, cfg.studyGateMin * 60);
+    cfgMsg.textContent = had
+      ? (recharged ? ("휴식 잠금을 풀고 놀이 시간 " + cfg.dailyMin + "분을 다시 열었어요!") : "휴식 잠금을 풀었어요!")
+      : (recharged ? ("놀이 시간 " + cfg.dailyMin + "분을 다시 채웠어요!") : "지금은 휴식 중이 아니에요.");
+    openTab(cur);
+  });
   document.getElementById("passStudyBtn").addEventListener("click", () => {
     studySec = Math.max(studySec, cfg.studyGateMin * 60);
     if (maybeRechargePlayTime()) {
@@ -1490,6 +1719,7 @@ iframe.studio-frame.active { display: block; }
   document.getElementById("resetTodayBtn").addEventListener("click", () => {
     usage = { date: todayStr(), sec: 0, bonusMin: 0 };
     saveUsage(usage);
+    clearRest(false);
     cfgMsg.textContent = "오늘 사용 시간을 초기화했어요!";
     openTab(cur);
   });
@@ -1547,7 +1777,13 @@ iframe.studio-frame.active { display: block; }
     cur: cur,
     smombieLocked: smombieLocked,
     smombieSens: cfg.smombieSens,
-    stepCount: stepTimes.length
+    stepCount: stepTimes.length,
+    restUntil: restUntil,
+    resting: restUntil > Date.now(),
+    restMin: cfg.restMin,
+    morningHour: cfg.morningHour,
+    morningPass: morningPass,
+    morningLocked: isMorningLocked()
   });
 
   openTab(cur);
